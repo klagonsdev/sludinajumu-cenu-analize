@@ -1,0 +1,73 @@
+"""Vērtību pārveide: ss.lv teksts -> skaitļi.
+
+Katrai funkcijai ir tests mapē tests/.
+"""
+from __future__ import annotations
+
+from typing import Optional, Tuple
+
+
+def parse_mileage(text: Optional[str]) -> Optional[int]:
+    """Pārvērš nobraukuma tekstu veselā skaitlī (kilometros)."""
+    if text is None or text == "-" or text == "":
+        return None
+    dalas = text.split()
+    try:
+        skaitlis = int(dalas[0])
+    except ValueError:
+        return None
+    try:
+        if dalas[1] == "tūkst.":
+            skaitlis = skaitlis * 1000
+    except IndexError:
+        pass
+    return skaitlis
+
+
+def parse_engine(text: Optional[str]) -> Tuple[Optional[float], Optional[str]]:
+    """Sadala dzinēja tekstu tilpumā (litros) un degvielas veidā."""
+    if text is None or text == "-" or text == "":
+        return None, None
+    tilpums = None
+    degviela = None
+    text = text.replace(",", ".")
+    if text[-1] == "D":
+        degviela = "diesel"
+        try:
+            tilpums = float(text[:-1])
+        except ValueError:
+            return None, None
+    elif text[-1] == "H":
+        degviela = "hybrid"
+        try:
+            tilpums = float(text[:-1])
+        except ValueError:
+            return None, None
+    else:
+        degviela = "petrol"
+        try:
+            tilpums = float(text)
+        except ValueError:
+            return None, None
+    return tilpums, degviela
+
+
+def parse_price(text: Optional[str]) -> Tuple[Optional[int], Optional[str], bool]:
+    """Sadala cenas tekstu trīs daļās: (summa eiro, piezīme, vai_pērk)."""
+    summa = None
+    piezime = None
+    vai_perk = False
+    if text is None or text == "-" or text == "":
+        return None, None, False
+    text = text.replace(",", "")
+    if text.lower() == "pērku":
+        vai_perk = True
+    dalas = text.split()
+    try:
+        summa = int(dalas[0])
+    except ValueError:
+        return None, None, vai_perk
+    if len(dalas) > 2:
+        piezime = dalas[2]
+
+    return summa, piezime, vai_perk
