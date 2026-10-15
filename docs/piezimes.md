@@ -1,5 +1,16 @@
 ## Darba žurnāls
 
+### 2026-10-15 - ss_list_parser (ne līdz galam pabeigts)
+
+- Ko izdarīju: ss_list_parser.py - ss.lv saraksta lapas nolasīšana ar BeautifulSoup. Uzrakstītas 5 no 6 funkcijām:
+  - clean_text - notīra liekās atstarpes;
+  - page_number - iegūst lapas numuru no adreses;
+  - column_fields - iegūst lauku nosaukumus no tabulas galvenes;
+  - parse_row - viena sludinājuma rindu pārvērš par RawListing;
+  - next_page_url - iegūst saiti pogai "Nākamie" vai None.
+- Kas nebija skaidrs: kā strādā BeautifulSoup; find, find_all, get_text, get. Tās ir BeautifulSoup metodes, izņemot vārdnīcas get.
+- Cik stundu aptuveni: 3
+
 ### 2026-10-15 - fetcher.py, models.py, categories.py
 
 - Ko izdarīju: 
