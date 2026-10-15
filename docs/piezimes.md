@@ -1,5 +1,25 @@
 ## Darba žurnāls
 
+### 2026-10-15 - fetcher.py, models.py, categories.py
+
+- Ko izdarīju: 
+  - fetcher.py, jeb lapu ielādētājs no ss.lv. Ielādē vienu lapu un atgriež html saturu un statusa kodu.
+  - common/models.py - datu struktūras:
+    - RawListing - viena sludinājuma rinda tieši tāda, kā lapā (ad_id, url, title, region, fields).
+    - ListPage - visa saraksta lapa (listings, current_page, next_url, skipped_rows).
+  - config/categories.py - kategoriju iestatījumi: CategoryProfile (key, title, columns, entry_urls) un divi profili IPHONE un AUTO.
+- Kāpēc tā: models.py un categories.py jāraksta pirms parsera un crawler, jo tos izmanto visi pārējie faili, bet paši tie neizmanto nevienu citu.
+- Kļūdas, ko atradu:
+  - tuple(RawListing) kā tipa norāde - apaļās iekavas izsauc funkciju, tāpēc fails neielādējās; pareizi ir vienkārši tuple.
+  - ListPage trūka @dataclass, bez tā nevar izveidot objektu ar laukiem.
+  - columns vārdnīca bija otrādi ("model": "Modelis"). Vārdnīcā meklē pēc atslēgas, tāpēc atslēgai jābūt tekstam no lapas ("Modelis": "model").
+  - Vārdnīcā starp pāriem un starp argumentiem trūka komatu.
+  - Tuple ar vienu elementu vajag komatu beigās: ("adrese",). Bez komata tas ir tikai teksts iekavās.
+  - Lauka nosaukums "Price" ar lielo burtu - visās kategorijās jābūt vienādiem nosaukumiem ("price").
+  - /lv/transport/cars/ nav sludinājumu saraksts, bet tikai marku saraksts; sākuma adresei jābūt konkrētai markai.
+- Ko darīt nākamreiz: uzrakstīt ss_list_parser.py (BeautifulSoup); tas savienos fetcher, models un categories.
+- Cik stundu aptuveni: 3,5
+
 ### 2026-10-14 - Sāku realizāciju
 - Ko izdarīju: Izveidots projekta skelets, izveidota parse_mileage funkcija, kas saņemot tekstu pārvērš to par attiecīgu nobraukuma skaitli. Izveidota parse_engine funkcija, kas pārveido tekstu par dzinēja tilpumu un degvielas veidu. Pievienota funkcija parse_price kas pārveido cenu pareizās vērtībās (pieņem arī tekstu "pērku", vai "maiņai").
 
