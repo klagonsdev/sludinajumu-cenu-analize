@@ -1,6 +1,9 @@
 """ss.lv saraksta lapas nolasīšana: no HTML izveido sludinājumu rindas (RawListing) un lapas rezultātu (ListPage)."""
 
 from sludinajumi.common.models import RawListing
+from sludinajumi.common.models import ListPage
+from sludinajumi.config.categories import BASE_URL
+from bs4 import BeautifulSoup
 
 def clean_text(text):
     """Noņem liekās atstarpes un rindu pārnesumus, atstājot vienu atstarpi starp vārdiem."""
@@ -73,3 +76,31 @@ def next_page_url(soup, current_page, base_url):
                 return adrese
             else :
                 return None
+    return None
+
+def parse_list_page(html, profile, base_url=BASE_URL):
+    """Nolasa visu ss.lv saraksta lapu. Visus sludinājumus, lapas numuru un nākamās lapas adresi, atgriež ListPage."""
+    soup = BeautifulSoup(html, "html.parser")   # html ir teksts no fetch_page; "html.parser" ir lasītāja nosaukums
+    fields = column_fields(soup, profile)
+
+    current_page = soup.find("button", class_="navia")
+    if current_page is None:
+        current_page = 1
+    else:
+        current_page = int(clean_text(current_page.get_text()))
+
+    sar = []
+    skipped = 0
+    rindas = soup.find_all("tr")
+    for rinda in rindas:
+        id = rinda.get("id")
+        if id is None or not id.startswith("tr_") or not id[3:].isdigit():
+            continue            # nav sludinājums
+        result = parse_row(rinda, fields, base_url)
+        if result is None:
+            skipped += 1        #nenolasāma rinda
+        else: 
+            sar.append(result)
+
+    next = next_page_url(soup, current_page, base_url)
+    return ListPage(listings=tuple(sar), current_page=current_page, next_url=next, skipped_rows=skipped)

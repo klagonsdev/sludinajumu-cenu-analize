@@ -1,6 +1,16 @@
 ## Darba žurnāls
 
-### 2026-10-15 - ss_list_parser (ne līdz galam pabeigts)
+
+### 2026-10-16 - papildinājums: parsers pabeigts, crawler
+
+- Ko izdarīju: parse_list_page - 6. funkcija, kas savieno visas pārējās: no HTML izveido soup, nolasa galveni, katru sludinājuma rindu, lapas numuru un nākamo lapu, atgriež ListPage.
+- crawler.py sākot no vienas adreses, ielādē lapu pēc lapas, līdz saraksts beidzas.
+Šis modulis ved procesu (ielādēt -> nolasīt -> iet tālāk). Pašu ielādi dara fetcher.py, lapas nolasīšanu ss_list_parser.py.
+- Īsts tests ar ss.lv (vaksanas_tests.py), apvieno katru līdz šim uzrakstīto funkciju. Viss strādā.
+- Cik stundu aptuveni: 2,5
+
+
+### 2026-10-16 - ss_list_parser (ne līdz galam pabeigts)
 
 - Ko izdarīju: ss_list_parser.py - ss.lv saraksta lapas nolasīšana ar BeautifulSoup. Uzrakstītas 5 no 6 funkcijām:
   - clean_text - notīra liekās atstarpes;
