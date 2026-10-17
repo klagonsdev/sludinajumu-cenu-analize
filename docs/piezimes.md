@@ -1,5 +1,15 @@
 ## Darba žurnāls
 
+### 2026-10-17 - SQLite datubāze un ikdienas vākšana
+
+- Ko izdarīju:
+  - storage/db.py: SQLite datubāze ar divām tabulām. listings - katrs sludinājums vienreiz ar first_seen un last_seen; crawl_runs - vākšanas dienasgrāmata. Funkcijas connect, save_listings, save_crawl_run.
+  - scripts/savakt.py: ikdienas vākšana skripts. katrai kategorijai un markai apiet visas lapas un saglabā datubāzē.
+  - Auto tikai populārākās markas (11), Alfa Romeo izņemts.
+- pirmā īstā vākšana 17.10 - dati saglabāti datubāzē; otrajā palaišanā visi sludinājumi "atkārtoti", tātad first_seen/last_seen strādā.
+- Nākošreiz jāizveido automātiska palaišana katru dienu (serveris vai PythonAnywhere).
+- Cik stundu aptuveni: 4
+
 
 ### 2026-10-16 - papildinājums: parsers pabeigts, crawler
 
@@ -65,5 +75,12 @@ Ielādes tests
 | D4 | Ikdienas vākšana no saraksta lapām, bez detaļlapām | cena/gads/nobraukums jau ir sarakstā; mazāk pieprasījumu ss.lv serverim |
 | D5 | Parsēšana atdalīta no tīkla piekļuves | var testēt ar saglabātiem HTML paraugiem |
 | D6 | Kolonnas pēc galvenes, ne pēc pozīcijas | elektroauto sarakstā nav kolonnas "Tilpums" |
-| D7 | "Pērku" sludinājumi netiek glabāti kā cenas | tiem nav pārdošanas cenas |
+| D7 | "Pērku" sludinājumi netiek glabāti kā cenas | tiem nav pārdošanas cenas, glabāti kā teksts, analīzē izslēgti |
 | D8 | iPhone modeļa neatbilstība tiek atzīmēta, nevis labota | nevar zināt, kurš no diviem ir pareizs |
+| D9 | Auto sākuma adreses pa vienai katrai markai (entry_urls) | ss.lv auto ir atsevišķs saraksts katrai markai; viena saraksta "Nākamie" neved uz nākamo marku |
+| D10 | Auto: tikai populārākās markas | lielākais sludinājumu skaits; mazāk pieprasījumu ss.lv; mazām markām pārāk maz datu |
+| D11 | Katrs sludinājums datubāzē vienreiz ar first_seen un last_seen | ss.lv sludinājumā cenu mainīt nevar (tikai pārpublicējot ar jaunu id), tāpēc nav jāglabā katras dienas kopija |
+| D12 | Vākšanas dienasgrāmata (tabula crawl_runs) | lai atšķirtu sludinājuma īstu pazušanu no datu nevākšanas tajā dienā |
+| D13 | Vērtības glabātas kā teksts no lapas (piem. "1,290 €") | skaitļos pārvērš analīzē ar values.py |
+| D14 | Sludinājums skaitās pazudis tikai, ja nav redzēts vairākas dienas pēc kārtas | vākšanas laikā saraksts pārbīdās (jauni/dzēsti sludinājumi), tāpēc viens sludinājums var tikt redzēts divreiz vai palaists garām |
+| D15 | Lapu skaits nav precīzs sludinājumu skaita mērs | BMW un Toyota sarakstā ir 60 sludinājumi lapā, pārējām markām 30 |

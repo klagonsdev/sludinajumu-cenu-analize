@@ -33,5 +33,17 @@ AUTO = CategoryProfile(
         "Nobraukums": "mileage",
         "Cena": "price"
     },
-    entry_urls= (BASE_URL + "/lv/transport/cars/alfa-romeo/",)
+    entry_urls=(
+        BASE_URL + "/lv/transport/cars/audi/",
+        BASE_URL + "/lv/transport/cars/bmw/",
+        BASE_URL + "/lv/transport/cars/ford/",
+        BASE_URL + "/lv/transport/cars/mercedes/",
+        BASE_URL + "/lv/transport/cars/nissan/",
+        BASE_URL + "/lv/transport/cars/opel/",
+        BASE_URL + "/lv/transport/cars/porsche/",
+        BASE_URL + "/lv/transport/cars/skoda/",
+        BASE_URL + "/lv/transport/cars/toyota/",
+        BASE_URL + "/lv/transport/cars/volkswagen/",
+        BASE_URL + "/lv/transport/cars/volvo/",
+    )
 )
