@@ -1,4 +1,6 @@
-"""Ikdienas vākšanas skripts. Katrai kategorijai un sadaļai apiet visas lapas, saglabā sludinājumus datubāzē un ieraksta vākšanas dienasgrāmatā."""
+"""Ikdienas vākšanas skripts. Katrai kategorijai un sadaļai apiet visas lapas, saglabā sludinājumus datubāzē un ieraksta vākšanas dienasgrāmatā.
+$env:PYTHONPATH="src"; python scripts/savakt.py
+"""
 from datetime import date
 from pathlib import Path
 from sludinajumi.collector.crawler import crawl_section

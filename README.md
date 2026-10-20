@@ -1,7 +1,7 @@
 # Sludinājumu cenu analīze (ss.lv)
 
 Kvalifikācijas darba projekts: sistēma, kas katru dienu apkopo sludinājumu cenas no ss.lv
-kategorijām Vieglie auto** un Apple iPhone, glabā cenu vēsturi un aprēķina cenu rādītājus un to izmaiņas laikā.
+kategorijām Vieglie auto un Apple iPhone, glabā cenu vēsturi un aprēķina cenu rādītājus un to izmaiņas laikā.
 
 ## Struktūra
 
@@ -9,7 +9,7 @@ kategorijām Vieglie auto** un Apple iPhone, glabā cenu vēsturi un aprēķina 
 src/sludinajumi/
   collector/    M1  Datu vākšana (ss.lv lapu parsēšana)
   processing/   M2  Datu apstrāde (teksta pārvēršana skaitļos, nederīgu sludinājumu atmešana)
-  storage/      M2  Glabāšana (SQLite) - vēl nav
+  storage/      M2  Glabāšana (SQLite)
   analysis/     M3  Cenu analīze - vēl nav
   interface/    M4  Atskaites un saskarne - vēl nav
   common/           Kopīgās datu struktūras

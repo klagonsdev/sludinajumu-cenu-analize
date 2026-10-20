@@ -1,5 +1,19 @@
 ## Darba žurnāls
 
+### 2026-10-20 - Automātiska ikdienas vākšana PythonAnywhere
+
+- Ko izdarīju:
+  - Izveidoju PythonAnywhere kontu un paaugstināju uz Developer plānu, jo bezmaksas plānā nav ieplānotu uzdevumu un ss.lv nav atļauto lapu sarakstā.
+  - GitHub izveidoju tokenu tikai šim repo, ar tiesībām tikai lasīt, un ar git clone lejupielādēju kodu uz servera.
+  - Uz servera izveidoju .venv, instalēju requirements.txt; visi 42 testi zaļi arī tur.
+  - Pārbaudīju ar vaksanas_tests.py, ka ss.lv atbild serverim.
+  - Augšupielādēju esošo datubāzi (17.–19.10), lai vēsture turpinās.
+  - Izveidoju ieplānoto uzdevumu: katru dienu 04:00 UTC palaiž savakt.py.
+  - Šodienas vākšanu palaidu ar roku uz servera - visas 12 sadaļas done, ~36 minūtes.
+- No šī brīža savakt.py palaižu tikai uz servera, ne savā datorā, lai nebūtu divas atšķirīgas datubāzes.
+- Cik stundu aptuveni: 1,5
+
+
 ### 2026-10-17 - SQLite datubāze un ikdienas vākšana
 
 - Ko izdarīju:
@@ -84,3 +98,5 @@ Ielādes tests
 | D13 | Vērtības glabātas kā teksts no lapas (piem. "1,290 €") | skaitļos pārvērš analīzē ar values.py |
 | D14 | Sludinājums skaitās pazudis tikai, ja nav redzēts vairākas dienas pēc kārtas | vākšanas laikā saraksts pārbīdās (jauni/dzēsti sludinājumi), tāpēc viens sludinājums var tikt redzēts divreiz vai palaists garām |
 | D15 | Lapu skaits nav precīzs sludinājumu skaita mērs | BMW un Toyota sarakstā ir 60 sludinājumi lapā, pārējām markām 30 |
+| D16 | Ikdienas vākšana PythonAnywhere (EU serveris), katru dienu 04:00 UTC | dators nav vienmēr ieslēgts; serveris Eiropā; ss.lv serveri nebloķē (pārbaudīts) |
+| D17 | Auto sludinājumiem reģions netiek glabāts | ss.lv auto saraksta lapā reģiona nav, tas ir tikai detaļlapā (skat. D4) |
