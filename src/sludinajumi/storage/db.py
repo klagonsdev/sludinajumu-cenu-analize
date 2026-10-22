@@ -1,66 +1,115 @@
-"""SQLite datubāze. Tabula listings (katrs sludinājums vienreiz, ar first_seen un last_seen) 
-un crawl_runs (vākšanas dienasgrāmata)."""
+"""SQLite datubāze: kategorijas, sadaļas, sludinājumi (kopīgie lauki + auto vai telefona detaļas)
+un vākšanas dienasgrāmata."""
 
 import sqlite3
 
 def connect(path):
-    """Atver vai izveido datubāzi un izveido abas tabulas, ja to vēl nav."""
+    """Atver vai izveido datubāzi, ieslēdz ārējo atslēgu pārbaudi un izveido visas 6 tabulas, ja to vēl nav."""
     conn = sqlite3.connect(path)
+    conn.execute("PRAGMA foreign_keys = ON") # SQLite REFERENCES pārbauda tikai, ja to ieslēdz katram savienojumam
 
     conn.execute("""
-        CREATE TABLE IF NOT EXISTS listings (
-            ad_id INTEGER PRIMARY KEY,
-            category TEXT, 
-            section TEXT,
-            url TEXT, 
-            title TEXT, 
-            region TEXT, 
-            model TEXT, 
-            year TEXT, 
-            engine TEXT, 
-            mileage TEXT, 
-            price TEXT, 
-            memory_gb TEXT, 
-            condition TEXT, 
-            first_seen TEXT, 
-            last_seen TEXT
-            )
-    """)
+                CREATE TABLE IF NOT EXISTS categories (
+                    key TEXT PRIMARY KEY,
+                    title TEXT
+                    )
+            """)
 
     conn.execute("""
-        CREATE TABLE IF NOT EXISTS crawl_runs (
-            id INTEGER PRIMARY KEY,
-            run_date TEXT,
-            category TEXT,
-            section TEXT,
-            stop_reason TEXT,
-            pages INTEGER,
-            listings INTEGER
-            )
-    """)
+                CREATE TABLE IF NOT EXISTS sections (
+                    id INTEGER PRIMARY KEY,
+                    category_key TEXT REFERENCES categories(key),
+                    url TEXT,
+                    name TEXT
+                    )
+            """)
+
+    conn.execute("""
+                CREATE TABLE IF NOT EXISTS crawl_runs (
+                    id INTEGER PRIMARY KEY,
+                    section_id INTEGER REFERENCES sections(id),
+                    run_date TEXT,
+                    pages INTEGER,
+                    stop_reason TEXT,
+                    listing_count INTEGER
+                    )
+            """)
+
+    conn.execute("""
+                CREATE TABLE IF NOT EXISTS listings (
+                    ad_id INTEGER PRIMARY KEY,
+                    section_id INTEGER REFERENCES sections(id),
+                    url TEXT,
+                    title TEXT,
+                    region TEXT,
+                    price TEXT,
+                    first_seen TEXT,
+                    last_seen TEXT
+                    )
+            """)
+
+    conn.execute("""
+                CREATE TABLE IF NOT EXISTS phone_details (
+                    ad_id INTEGER PRIMARY KEY REFERENCES listings(ad_id),
+                    model TEXT,
+                    memory_gb TEXT,
+                    condition TEXT
+                    )
+            """)
+
+    conn.execute("""
+                CREATE TABLE IF NOT EXISTS car_details (
+                    ad_id INTEGER PRIMARY KEY REFERENCES listings(ad_id),
+                    model TEXT,
+                    year TEXT,
+                    engine TEXT,
+                    mileage TEXT
+                    )
+            """)
 
     conn.commit()
     return conn
 
+def add_section(conn, category_key, category_title, name, url):
+    """Atrod sadaļu datubāzē vai pievieno to (un tās kategoriju), ja vēl nav. Atgriež sadaļas id."""
+    conn.execute("INSERT OR IGNORE INTO categories (key, title) VALUES (?, ?)", (category_key, category_title)) # kategoriju pievieno tikai pirmajā reizē. ja key jau ir, OR IGNORE to izlaiž
+    rinda = conn.execute("SELECT id FROM sections WHERE category_key = ? AND name = ?", (category_key, name)).fetchone() # vai šī sadaļa jau ir? fetchone() atdod (id,) vai None
+    if rinda is not None:
+        return rinda[0]
 
-def save_listings(conn, category, section, listings, seen_date):
-    """Saglabā sludinājumus. Jaunus pievieno, zināmiem atjauno last_seen. Atgriež (jauni, atkārtoti)."""
+    kursors = conn.execute("INSERT INTO sections (category_key, name, url) VALUES (?, ?, ?)", (category_key, name, url))
+    conn.commit()
+    return kursors.lastrowid # id, ko SQLite tikko piešķīra jaunajai sadaļai
+
+def save_listings(conn, section_id, listings, seen_date):
+    """Saglabā sadaļas sludinājumus: jaunus ieraksta listings un car_details vai phone_details, zināmiem atjauno last_seen. Atgriež (jauni, atkārtoti)."""
+
+    category_key = conn.execute("SELECT category_key FROM sections WHERE id = ?", (section_id,)).fetchone()[0] # no sadaļas uzzina kategoriju ("auto"/"iphone"), lai zinātu, kurā detaļu tabulā rakstīt
+    if category_key not in ("auto", "iphone"):
+        raise ValueError("Kategorijai nav sava tabula: " + category_key) # labāk apstāties nekā nezinot zaudēt laukus kategorijai bez savas tabulas
     jauni = 0
     atkartoti = 0
     for s in listings:
         if not conn.execute("SELECT 1 FROM listings where ad_id = ?", (s.ad_id,)).fetchone(): # (s.ad_id,) ar komatu ir tuple. Bez komata tas ir tikai skaitlis.
             conn.execute(
                 """INSERT INTO listings (
-                       ad_id, category, section, url, title, region,
-                       model, year, engine, mileage, price, memory_gb, condition,
-                       first_seen, last_seen)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                (s.ad_id, category, section, s.url, s.title, s.region,
-                 s.fields.get("model"), s.fields.get("year"), s.fields.get("engine"),  # ja lauka nav (piem. iPhone nav gada lauks), atdod None, datubāzē NULL.
-                 s.fields.get("mileage"), s.fields.get("price"), s.fields.get("memory_gb"),
-                 s.fields.get("condition"),
-                 seen_date, seen_date),
+                    ad_id, section_id, url, title, region, price, first_seen, last_seen)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
+                    (s.ad_id, section_id, s.url, s.title, s.region, s.fields.get("price"), seen_date, seen_date),
             )
+            if category_key == "auto": # specifiskas detaļas tikai pēc listings rindas, jo ad_id rāda uz listings
+                conn.execute(
+                    """INSERT INTO car_details (
+                        ad_id, model, year, engine, mileage)
+                        VALUES (?, ?, ?, ?, ?)""",
+                        (s.ad_id, s.fields.get("model"), s.fields.get("year"), s.fields.get("engine"), 	s.fields.get("mileage"))        
+                )
+            elif category_key == "iphone":
+                conn.execute("""INSERT INTO phone_details (
+                        ad_id, model, memory_gb, condition)
+                        VALUES (?, ?, ?, ?)""",
+                        (s.ad_id, s.fields.get("model"), s.fields.get("memory_gb"), s.fields.get("condition"))        
+                )
             jauni += 1
         else:
             conn.execute(
@@ -72,12 +121,12 @@ def save_listings(conn, category, section, listings, seen_date):
     return jauni, atkartoti
 
 
-def save_crawl_run(conn, run_date, category, section, pages, listings, stop_reason):
+def save_crawl_run(conn, run_date, section_id, pages, listing_count, stop_reason):
     """Ieraksta vienu vākšanas reizi dienasgrāmatā crawl_runs."""
     conn.execute(
         """INSERT INTO crawl_runs (
-                run_date, category, section, pages, listings, stop_reason)
-            VALUES (?, ?, ?, ?, ?, ?)""",
-        (run_date, category, section, pages, listings, stop_reason)
+                run_date, section_id, pages, listing_count, stop_reason)
+            VALUES (?, ?, ?, ?, ?)""",
+        (run_date, section_id, pages, listing_count, stop_reason)
     )
     conn.commit()
