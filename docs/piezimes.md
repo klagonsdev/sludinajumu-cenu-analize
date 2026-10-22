@@ -1,5 +1,17 @@
 ## Darba žurnāls
 
+### 2026-10-21 / 22 - Datu modelis un jauna datubāzes struktūra
+
+- Ko izdarīju:
+  - Katrai funkcijai pierakstīju, ko tā saņem un ko atdod; no tā sastādīju datu plūsmu starp moduļiem.
+  - Uzzīmēju datubāzes konceptuālo modeli: 6 entītijas (Categories, Sections, Listings, Car_Details, Phone_Details, Crawl_Runs) ar saitēm.
+  - Pārrakstīju db.py pēc jaunā modeļa: 6 tabulas ar ārējām atslēgām (REFERENCES), jauna funkcija add_section, save_listings raksta kopīgos laukus listings tabulā un detaļas car_details vai phone_details.
+  - savakt.py tagad vispirms izsauc add_section un padod section_id.
+- Kāpēc: vecajā tabulā auto un telefonu lauki bija vienā tabulā, daudzi lauki palika tukši (NULL), un jaunu kategoriju ar citiem laukiem nevarēja pievienot, nemainot tabulu.
+- Kas nebija skaidrs: bija jāatkārto kā strādā REFERENCES
+- Cik stundu aptuveni: 5
+
+
 ### 2026-10-20 - Automātiska ikdienas vākšana PythonAnywhere
 
 - Ko izdarīju:
@@ -100,3 +112,4 @@ Ielādes tests
 | D15 | Lapu skaits nav precīzs sludinājumu skaita mērs | BMW un Toyota sarakstā ir 60 sludinājumi lapā, pārējām markām 30 |
 | D16 | Ikdienas vākšana PythonAnywhere (EU serveris), katru dienu 04:00 UTC | dators nav vienmēr ieslēgts; serveris Eiropā; ss.lv serveri nebloķē (pārbaudīts) |
 | D17 | Auto sludinājumiem reģions netiek glabāts | ss.lv auto saraksta lapā reģiona nav, tas ir tikai detaļlapā (skat. D4) |
+| D18 | Datubāze sadalīta 6 tabulās | nav tukšu kolonnu; jaunai kategorijai pietiek ar jaunu detaļu tabulu; sadaļa un kategorija glabātas vienreiz |
