@@ -1,5 +1,15 @@
 ## Darba žurnāls
 
+### 2026-10-23 - Piezīmes par migrāciju, values.py labojumiem
+
+- Ko izdarīju:
+  - migrate.py + migret.py Vecā datubāze pārnesta uz jauno struktūru. Uz servera pārnesti 25 502 sludinājumi un 84 vākšanas reizes, skaiti sakrīt, datumi nemainījās. Vecais fails saglabāts kā sludinajumi_v1.db.
+  - values.py bija problēma ar cenu + "maiņai" bez atstarpes (piem. 5400€maiņai), elektroauto ("E") dzinējs, nobraukums ar decimāldaļu un komatu. Visas kļūdas izlabotas.
+  - 1. un 0. līmeņa datu plūsmas diagrammu skices, ganjau, ka mainīsies.
+- Atklāts jautājums. ~300 sludinājumu (~1,2 %) atrodas citas markas sadaļā (iespējams ss.lv reklamētie sludinājumi). Analīzē jāfiltrē pēc adreses. Vēlviens jautājums. Vai apstrādātos datus glabāt datubāzē vai nodot analīzei tieši.
+- Cik stundu aptuveni: 4
+
+
 ### 2026-10-21 / 22 - Datu modelis un jauna datubāzes struktūra
 
 - Ko izdarīju:
