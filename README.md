@@ -1,20 +1,20 @@
 # Sludinājumu cenu analīze (ss.lv)
 
-Kvalifikācijas darba projekts: sistēma, kas katru dienu apkopo sludinājumu cenas no ss.lv
-kategorijām Vieglie auto un Apple iPhone, glabā cenu vēsturi un aprēķina cenu rādītājus un to izmaiņas laikā.
+Sludinājumu cenu analīzes sistēma (LU Kvalifikācijas darba ietvaros) katru dienu apkopo sludinājumu cenas no ss.lv kategorijām Vieglie auto un Apple iPhone, glabā sludinājumu vēsturi un aprēķina cenu rādītājus un to izmaiņas laikā. Tā kā ss.lv nav iespējams mainīt cenu sludinājumam, sistēma glabā katru sludinājumu vienreiz ar first_seen un last_seen datumiem. Cenu izmaiņas redzamas tikai caur pārpublicēšanu.
 
 ## Struktūra
 
 ```
 src/sludinajumi/
   collector/    M1  Datu vākšana (ss.lv lapu parsēšana)
-  processing/   M2  Datu apstrāde (teksta pārvēršana skaitļos, nederīgu sludinājumu atmešana)
   storage/      M2  Glabāšana (SQLite)
-  analysis/     M3  Cenu analīze - vēl nav
-  interface/    M4  Atskaites un saskarne - vēl nav
+  processing/   M3  Datu apstrāde (teksta pārvēršana skaitļos, nederīgu sludinājumu atmešana)
+  analysis/     M4  Cenu analīze (plānots)
+  interface/    M5  Atskaites un saskarne (plānots)
   common/           Kopīgās datu struktūras
   config/           Kategoriju profili (kolonnas, adreses)
-tests/              Automātiskie testi; tests/fixtures - saglabāti ss.lv lapu paraugi
+tests/              Automātiskie testi un saglabāti ss.lv lapu paraugi (tests/fixtures)
+scripts/            savakt.py (ikdienas vākšanai)
 docs/piezimes.md    Darba žurnāls
 ```
 
@@ -22,4 +22,21 @@ docs/piezimes.md    Darba žurnāls
 
 - Tiek lasītas tikai publiskās kategoriju saraksta lapas, pa vienam pieprasījumam ar pauzi starp tiem.
 - Netiek glabāts pārdevēja vārds, tālrunis, e-pasts, auto VIN vai numura zīme.
-- Pirms vākšanas pārbaudīti aktuālie ss.lv lietošanas noteikumi.
+- Pieprasījumi tiek sūtīti ar User-Agent, kas nosauc projektu.
+- Vākšanā starp lapām ir 2 sekunžu pauze.
+- Vākšana notiek reizi dienā, apmēram 1 000 lapu.
+
+## Kā palaist
+
+- Vides izveide ar `python -m venv .venv`, tās aktivizēšana un `pip install -r requirements.txt`
+- Datu vākšanu palaiž no projekta galvenās mapes ar  `$env:PYTHONPATH="src"; python scripts/savakt.py`. Jāpalaiž no projekta galvenās mapes. `cd ...\sludinajumu-cenu-analize`
+
+## Servera darbība
+
+- Ikdienas vākšana notiek PythonAnywhere (eu.pythonanywhere.com) kā ieplānots uzdevums katru dienu 04:00 UTC.
+- Datubāze data/sludinajumi.db atrodas serverī un netiek glabāta repozitorijā.
+
+## Datubāze
+
+- Datubāzē ir sešas tabulas (categories, sections, listings, car_details, phone_details, crawl_runs).
+- Vērtības glabājas kā teksts no lapas, un skaitļos tās pārvērš processing/.

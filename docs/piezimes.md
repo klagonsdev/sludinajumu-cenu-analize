@@ -1,5 +1,15 @@
 ## Darba žurnāls
 
+### 2026-10-25 - Datu apstrādes modulis
+
+- Ko izdarīju:
+  - Pārbaudīju, ka ieplānotais uzdevums (PythonAnywhere) ar jauno datubāzi strādā.
+  - Izlēmu, ka apstrādātos datus neglabāju datubāzē, bet katru reizi aprēķinu no teksta (D19).
+  - models.py jaunas struktūras CarListing un PhoneListing (tīri dati analīzei).
+  - processing/clean.py: load_cars un load_phones - nolasa sludinājumus ar JOIN, izmet "pērku", bez cenas un citu marku sludinājumus, pārvērš vērtības skaitļos ar values.py.
+- Cik stundu aptuveni: 3
+
+
 ### 2026-10-23 - Piezīmes par migrāciju, values.py labojumiem
 
 - Ko izdarīju:
@@ -123,3 +133,4 @@ Ielādes tests
 | D16 | Ikdienas vākšana PythonAnywhere (EU serveris), katru dienu 04:00 UTC | dators nav vienmēr ieslēgts; serveris Eiropā; ss.lv serveri nebloķē (pārbaudīts) |
 | D17 | Auto sludinājumiem reģions netiek glabāts | ss.lv auto saraksta lapā reģiona nav, tas ir tikai detaļlapā (skat. D4) |
 | D18 | Datubāze sadalīta 6 tabulās | nav tukšu kolonnu; jaunai kategorijai pietiek ar jaunu detaļu tabulu; sadaļa un kategorija glabātas vienreiz |
+| D19 | Apstrādātie dati netiek glabāti, apstrādes modulis tos katru reizi aprēķina no teksta un nodod analīzei | viens datu avots (D13). Values.py uzlabojumi uzreiz attiecas uz visiem datie. Ātrums pietiekams (~75 000 sludinājumu dažās sekundēs) |
