@@ -1,4 +1,4 @@
-"""Testi src/sludinajumi/storage/db.py (SQLite datubāze, 2. versija ar 6 tabulām).
+"""Testi src/sludinajumi/storage/db.py (SQLite datubāze, 3. versija).
 Struktūra atbilst konceptuālajam modelim: categories, sections, listings,
 car_details, phone_details, crawl_runs.
 Testos izmanto ":memory:" (datubāze tikai atmiņā) vai pagaidu failu (tmp_path).
@@ -13,10 +13,32 @@ from sludinajumi.storage import db
 KOLONNAS = {
     "categories": {"key", "title"},
     "sections": {"id", "category_key", "name", "url"},
-    "listings": {"ad_id", "section_id", "url", "title", "region", "price", "first_seen", "last_seen"},
-    "car_details": {"ad_id", "model", "year", "engine", "mileage"},
-    "phone_details": {"ad_id", "model", "memory_gb", "condition"},
+    "listings": {"ad_id", "section_id", "url", "title", "region", "price_raw", "first_seen", "last_seen",
+                 "price_eur", "price_note", "exclude_reason"},
+    "car_details": {"ad_id", "model", "year_raw", "engine_raw", "mileage_raw",
+                    "year", "engine_l", "fuel", "mileage_km"},
+    "phone_details": {"ad_id", "model", "memory_raw", "condition_raw", "memory_gb", "condition"},
     "crawl_runs": {"id", "run_date", "section_id", "pages", "listing_count", "stop_reason"},
+}
+
+# SQLite kolonnas tips nosaka, kā vērtība tiek glabāta: TEXT kolonnā skaitlis 2017 kļūtu par tekstu "2017".
+# Tāpēc teksts no lapas ir TEXT, bet apstrādātie skaitļi INTEGER vai REAL.
+TIPI = {
+    ("listings", "price_raw"): "TEXT",
+    ("listings", "price_eur"): "INTEGER",
+    ("listings", "price_note"): "TEXT",
+    ("listings", "exclude_reason"): "TEXT",
+    ("car_details", "year_raw"): "TEXT",
+    ("car_details", "engine_raw"): "TEXT",
+    ("car_details", "mileage_raw"): "TEXT",
+    ("car_details", "year"): "INTEGER",
+    ("car_details", "engine_l"): "REAL",
+    ("car_details", "fuel"): "TEXT",
+    ("car_details", "mileage_km"): "INTEGER",
+    ("phone_details", "memory_raw"): "TEXT",
+    ("phone_details", "condition_raw"): "TEXT",
+    ("phone_details", "memory_gb"): "INTEGER",
+    ("phone_details", "condition"): "TEXT",
 }
 
 AUDI_URL = "https://www.ss.lv/lv/transport/cars/audi/"
@@ -40,7 +62,7 @@ def _skaits(conn, tabula):
 
 def _listing(conn, ad_id):
     return conn.execute(
-        "SELECT section_id, url, title, region, price, first_seen, last_seen FROM listings WHERE ad_id = ?",
+        "SELECT section_id, url, title, region, price_raw, first_seen, last_seen FROM listings WHERE ad_id = ?",
         (ad_id,),
     ).fetchone()
 
@@ -77,6 +99,13 @@ def test_storage_solis1d_arejas_atslegas_ieslegtas():
     # SQLite pēc noklusējuma saites (REFERENCES) nepārbauda; connect tās jāieslēdz.
     conn = db.connect(":memory:")
     assert conn.execute("PRAGMA foreign_keys").fetchone()[0] == 1
+
+
+def test_storage_solis1e_kolonnu_tipi():
+    conn = db.connect(":memory:")
+    for (tabula, kolonna), tips in TIPI.items():
+        tipi = {r[1]: r[2] for r in conn.execute(f"PRAGMA table_info({tabula})").fetchall()}
+        assert tipi[kolonna] == tips, f"{tabula}.{kolonna} jābūt {tips}, nevis {tipi[kolonna]}"
 
 
 # ---------------------------------------------------------------- 2. solis: kategorijas un sadaļas
@@ -119,9 +148,9 @@ def test_storage_solis3_jauns_auto_sludinajums():
     assert _listing(conn, 111) == (
         audi, "https://www.ss.lv/msg/111.html", "sludinājums 111", "Rīga", "11,900 €", "2026-10-17", "2026-10-17",
     )
-    assert conn.execute("SELECT model, year, engine, mileage FROM car_details WHERE ad_id = 111").fetchone() == (
-        "A6", "2017", "2.0D", "210 tūkst.",
-    )
+    assert conn.execute(
+        "SELECT model, year_raw, engine_raw, mileage_raw FROM car_details WHERE ad_id = 111"
+    ).fetchone() == ("A6", "2017", "2.0D", "210 tūkst.")
     assert _skaits(conn, "phone_details") == 0  # auto nedrīkst nonākt telefonu tabulā
 
 
@@ -132,9 +161,9 @@ def test_storage_solis3b_jauns_iphone_sludinajums():
     assert db.save_listings(conn, apple, [s], "2026-10-17") == (1, 0)
 
     assert _listing(conn, 222)[4] == "400 €"
-    assert conn.execute("SELECT model, memory_gb, condition FROM phone_details WHERE ad_id = 222").fetchone() == (
-        "iPhone 13", "128", "lietota",
-    )
+    assert conn.execute(
+        "SELECT model, memory_raw, condition_raw FROM phone_details WHERE ad_id = 222"
+    ).fetchone() == ("iPhone 13", "128", "lietota")
     assert _skaits(conn, "car_details") == 0
 
 
@@ -143,7 +172,27 @@ def test_storage_solis3c_trukstosais_lauks_ir_null():
     audi = _audi(conn)
     s = _sludinajums(333, model="Q7", year="2015", mileage="-", price="15,000 €")  # nav "engine"
     db.save_listings(conn, audi, [s], "2026-10-17")
-    assert conn.execute("SELECT engine FROM car_details WHERE ad_id = 333").fetchone() == (None,)
+    assert conn.execute("SELECT engine_raw FROM car_details WHERE ad_id = 333").fetchone() == (None,)
+
+
+def test_storage_solis3e_apstradatas_kolonnas_sakuma_tuksas():
+    # save_listings glabā tikai tekstu no lapas; skaitļus vēlāk aprēķina clean.process.
+    conn = db.connect(":memory:")
+    audi = _audi(conn)
+    apple = _apple(conn)
+    db.save_listings(conn, audi, [_sludinajums(111, model="A6", year="2017", engine="2.0D",
+                                               mileage="210 tūkst.", price="11,900 €")], "2026-10-17")
+    db.save_listings(conn, apple, [_sludinajums(222, model="iPhone 13", memory_gb="128",
+                                                condition="lietota", price="400 €")], "2026-10-17")
+    assert conn.execute(
+        "SELECT price_eur, price_note, exclude_reason FROM listings WHERE ad_id = 111"
+    ).fetchone() == (None, None, None)
+    assert conn.execute(
+        "SELECT year, engine_l, fuel, mileage_km FROM car_details WHERE ad_id = 111"
+    ).fetchone() == (None, None, None, None)
+    assert conn.execute(
+        "SELECT memory_gb, condition FROM phone_details WHERE ad_id = 222"
+    ).fetchone() == (None, None)
 
 
 def test_storage_solis3d_nezinama_kategorija_met_kludu():

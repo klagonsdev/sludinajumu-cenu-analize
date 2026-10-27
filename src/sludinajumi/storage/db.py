@@ -1,5 +1,5 @@
-"""SQLite datubāze: kategorijas, sadaļas, sludinājumi (kopīgie lauki + auto vai telefona detaļas)
-un vākšanas dienasgrāmata."""
+"""SQLite datubāze ar kategorijām, sadaļām, sludinājumiem un vākšanas dienasgrāmatu.
+Kolonnās ar galotni _raw glabājas teksts no lapas, pārējās vērtības aprēķina processing/clean.py."""
 
 import sqlite3
 
@@ -42,9 +42,12 @@ def connect(path):
                     url TEXT,
                     title TEXT,
                     region TEXT,
-                    price TEXT,
+                    price_raw TEXT,
                     first_seen TEXT,
-                    last_seen TEXT
+                    last_seen TEXT,
+                    price_eur INTEGER,
+                    price_note TEXT,
+                    exclude_reason TEXT
                     )
             """)
 
@@ -52,7 +55,9 @@ def connect(path):
                 CREATE TABLE IF NOT EXISTS phone_details (
                     ad_id INTEGER PRIMARY KEY REFERENCES listings(ad_id),
                     model TEXT,
-                    memory_gb TEXT,
+                    memory_raw TEXT,
+                    condition_raw TEXT,
+                    memory_gb INTEGER,
                     condition TEXT
                     )
             """)
@@ -61,9 +66,13 @@ def connect(path):
                 CREATE TABLE IF NOT EXISTS car_details (
                     ad_id INTEGER PRIMARY KEY REFERENCES listings(ad_id),
                     model TEXT,
-                    year TEXT,
-                    engine TEXT,
-                    mileage TEXT
+                    year_raw TEXT,
+                    engine_raw TEXT,
+                    mileage_raw TEXT,
+                    year INTEGER,
+                    engine_l REAL,
+                    fuel TEXT,
+                    mileage_km INTEGER
                     )
             """)
 
@@ -82,7 +91,7 @@ def add_section(conn, category_key, category_title, name, url):
     return kursors.lastrowid # id, ko SQLite tikko piešķīra jaunajai sadaļai
 
 def save_listings(conn, section_id, listings, seen_date):
-    """Saglabā sadaļas sludinājumus: jaunus ieraksta listings un car_details vai phone_details, zināmiem atjauno last_seen. Atgriež (jauni, atkārtoti)."""
+    """Saglabā sadaļas sludinājumus. Jaunus ieraksta listings un car_details vai phone_details tekstā (_raw kolonnās), zināmiem atjauno last_seen. Atgriež (jauni, atkārtoti)."""
 
     category_key = conn.execute("SELECT category_key FROM sections WHERE id = ?", (section_id,)).fetchone()[0] # no sadaļas uzzina kategoriju ("auto"/"iphone"), lai zinātu, kurā detaļu tabulā rakstīt
     if category_key not in ("auto", "iphone"):
@@ -93,20 +102,20 @@ def save_listings(conn, section_id, listings, seen_date):
         if not conn.execute("SELECT 1 FROM listings where ad_id = ?", (s.ad_id,)).fetchone(): # (s.ad_id,) ar komatu ir tuple. Bez komata tas ir tikai skaitlis.
             conn.execute(
                 """INSERT INTO listings (
-                    ad_id, section_id, url, title, region, price, first_seen, last_seen)
+                    ad_id, section_id, url, title, region, price_raw, first_seen, last_seen)
                     VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
                     (s.ad_id, section_id, s.url, s.title, s.region, s.fields.get("price"), seen_date, seen_date),
             )
             if category_key == "auto": # specifiskas detaļas tikai pēc listings rindas, jo ad_id rāda uz listings
                 conn.execute(
                     """INSERT INTO car_details (
-                        ad_id, model, year, engine, mileage)
+                        ad_id, model, year_raw, engine_raw, mileage_raw)
                         VALUES (?, ?, ?, ?, ?)""",
                         (s.ad_id, s.fields.get("model"), s.fields.get("year"), s.fields.get("engine"), 	s.fields.get("mileage"))        
                 )
             elif category_key == "iphone":
                 conn.execute("""INSERT INTO phone_details (
-                        ad_id, model, memory_gb, condition)
+                        ad_id, model, memory_raw, condition_raw)
                         VALUES (?, ?, ?, ?)""",
                         (s.ad_id, s.fields.get("model"), s.fields.get("memory_gb"), s.fields.get("condition"))        
                 )

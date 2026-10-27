@@ -1,4 +1,4 @@
-"""Testi src/sludinajumi/processing/clean.py un jaunajām struktūrām CarListing / PhoneListing (src/sludinajumi/common/models.py).
+"""Testi src/sludinajumi/processing/clean.py (datu apstrāde) un struktūrām CarListing / PhoneListing.
 """
 import dataclasses
 
@@ -23,9 +23,8 @@ def _telefons(ad_id, marka="apple", **lauki):
                       title=f"telefons {ad_id}", region="Rīga", fields=lauki)
 
 
-@pytest.fixture
-def conn():
-    """Datubāze ar dažiem auto un iPhone sludinājumiem; daļa redzēta divās dienās."""
+def _datubaze():
+    """Datubāze ar dažiem auto un iPhone sludinājumiem (tikai teksts, vēl neapstrādāti)."""
     c = db.connect(":memory:")
     audi = db.add_section(c, "auto", "Vieglie Auto", "audi", AUTO_URL + "audi/")
     bmw = db.add_section(c, "auto", "Vieglie Auto", "bmw", AUTO_URL + "bmw/")
@@ -53,15 +52,43 @@ def conn():
     # Otrā diena: 101 un 301 redzēti vēlreiz -> last_seen 2026-10-18
     db.save_listings(c, audi, [_auto(101, "audi")], "2026-10-18")
     db.save_listings(c, apple, [_telefons(301)], "2026-10-18")
+    return c
+
+
+@pytest.fixture
+def neapstradata():
+    """Datubāze, kurā process vēl nav izsaukts."""
+    c = _datubaze()
     yield c
     c.close()
+
+
+@pytest.fixture
+def conn():
+    """Datubāze pēc clean.process."""
+    c = _datubaze()
+    clean.process(c)
+    yield c
+    c.close()
+
+
+def _listing(c, ad_id):
+    return c.execute("SELECT price_eur, price_note, exclude_reason FROM listings WHERE ad_id = ?", (ad_id,)).fetchone()
+
+
+def _car(c, ad_id):
+    return c.execute("SELECT year, engine_l, fuel, mileage_km FROM car_details WHERE ad_id = ?", (ad_id,)).fetchone()
+
+
+def _phone(c, ad_id):
+    return c.execute("SELECT memory_gb, condition FROM phone_details WHERE ad_id = ?", (ad_id,)).fetchone()
 
 
 def _pec_id(saraksts):
     return {x.ad_id: x for x in saraksts}
 
 
-# ---------------------------------------------------------------- 1. solis: struktūras models.py
+# ---------------------------------------------------------------- 1. solis: struktūras models.py (nemainās)
 def test_clean_solis1_car_listing_lauki():
     lauki = [f.name for f in dataclasses.fields(CarListing)]
     assert lauki == [
@@ -79,13 +106,72 @@ def test_clean_solis1b_phone_listing_lauki():
 
 
 def test_clean_solis1c_strukturas_nemainamas():
-    # Tāpat kā RawListing: frozen=True, lai analīze nejauši nesabojā datus.
     for klase in (CarListing, PhoneListing):
         assert klase.__dataclass_params__.frozen
 
 
-# ---------------------------------------------------------------- 2. solis: load_cars
-def test_clean_solis2_parasts_auto_sludinajums(conn):
+# ---------------------------------------------------------------- 2. solis: process -> listings
+def test_clean_solis2_process_atgriez_skaitus(neapstradata):
+    # (cik sludinājumu apstrādāti, cik no tiem izslēgti)
+    assert clean.process(neapstradata) == (12, 5)
+
+
+def test_clean_solis2b_cena_un_piezime(conn):
+    assert _listing(conn, 101) == (11900, None, None)
+    assert _listing(conn, 104) == (5990, "maiņai", None)  # "maiņai" paliek analīzē
+    assert _listing(conn, 301) == (400, None, None)
+
+
+def test_clean_solis2c_izslegsanas_iemesli(conn):
+    assert _listing(conn, 102)[2] == "buy"          # pērku (nevis "no_price", kaut arī summas nav)
+    assert _listing(conn, 103)[2] == "no_price"     # cena "-"
+    assert _listing(conn, 105)[2] == "other_brand"  # Peugeot Audi sadaļā
+    assert _listing(conn, 302)[2] == "buy"
+    assert _listing(conn, 305)[2] == "other_brand"  # Samsung iPhone sadaļā
+
+
+# ---------------------------------------------------------------- 3. solis: process -> car_details, phone_details
+def test_clean_solis3_auto_detalas(conn):
+    assert _car(conn, 101) == (2017, 2.0, "diesel", 210000)
+    assert _car(conn, 201) == (2014, 2.0, "diesel", 9500)
+    assert _car(conn, 106) == (None, None, "electric", None)  # "-" gadā un nobraukumā -> NULL
+
+
+def test_clean_solis3b_telefona_detalas(conn):
+    assert _phone(conn, 301) == (128, "lietota")
+    assert _phone(conn, 303) == (None, None)    # "-" -> NULL
+    assert _phone(conn, 304) == (1, "jaun.")    # lēmums: 1 / 1000 / 1024 pagaidām nelabo
+
+
+def test_clean_solis3c_aprekina_ari_izslegtajiem(conn):
+    # Izslēgtais sludinājums paliek datubāzē ar aprēķinātām vērtībām; tikai analīze to neņem.
+    assert _car(conn, 105) == (2018, 2.0, "diesel", 150000)
+
+
+def test_clean_solis3d_teksts_paliek_neskarts(conn):
+    assert conn.execute("SELECT price_raw FROM listings WHERE ad_id = 104").fetchone() == ("5,990 €maiņai",)
+    assert conn.execute("SELECT year_raw, mileage_raw FROM car_details WHERE ad_id = 106").fetchone() == ("-", "-")
+
+
+# ---------------------------------------------------------------- 4. solis: process atkārtoti
+def test_clean_solis4_otra_reize_tas_pats_rezultats(conn):
+    pirms = conn.execute("SELECT * FROM listings ORDER BY ad_id").fetchall()
+    assert clean.process(conn) == (12, 5)
+    assert conn.execute("SELECT * FROM listings ORDER BY ad_id").fetchall() == pirms
+
+
+def test_clean_solis4b_jauns_sludinajums_tiek_apstradats(conn):
+    bmw = conn.execute("SELECT id FROM sections WHERE name = 'bmw'").fetchone()[0]
+    db.save_listings(conn, bmw, [_auto(202, "bmw", model="X5", year="2019", engine="3.0D",
+                                       mileage="120 tūkst.", price="35,000 €")], "2026-10-19")
+    assert _listing(conn, 202) == (None, None, None)  # vēl neapstrādāts
+    clean.process(conn)
+    assert _listing(conn, 202) == (35000, None, None)
+    assert _car(conn, 202) == (2019, 3.0, "diesel", 120000)
+
+
+# ---------------------------------------------------------------- 5. solis: load_cars
+def test_clean_solis5_parasts_auto_sludinajums(conn):
     auto = _pec_id(clean.load_cars(conn))
     assert auto[101] == CarListing(
         ad_id=101, brand="audi", model="A6", year=2017, mileage_km=210000, engine_l=2.0, fuel="diesel",
@@ -94,42 +180,22 @@ def test_clean_solis2_parasts_auto_sludinajums(conn):
     )
 
 
-def test_clean_solis2b_marka_no_sadalas(conn):
+def test_clean_solis5b_tikai_derigie(conn):
     auto = _pec_id(clean.load_cars(conn))
-    assert auto[201].brand == "bmw"
-    assert auto[201].mileage_km == 9500  # values.py darbojas arī šeit
-
-
-def test_clean_solis2c_tikai_auto(conn):
-    assert set(_pec_id(clean.load_cars(conn))) <= {101, 102, 103, 104, 105, 106, 201}
-
-
-# ---------------------------------------------------------------- 3. solis: ko izmet un ko patur (auto)
-def test_clean_solis3_izmet_perku_bez_cenas_un_citu_marku(conn):
-    ids = set(_pec_id(clean.load_cars(conn)))
-    assert 102 not in ids  # "pērku"
-    assert 103 not in ids  # cena "-"
-    assert 105 not in ids  # Peugeot Audi sadaļā
-    assert ids == {101, 104, 106, 201}
-
-
-def test_clean_solis3b_mainai_paliek_ar_piezimi(conn):
-    auto = _pec_id(clean.load_cars(conn))
-    assert auto[104].price_eur == 5990
+    assert set(auto) == {101, 104, 106, 201}  # bez 102 (buy), 103 (no_price), 105 (other_brand)
     assert auto[104].price_note == "maiņai"
+    assert auto[201].brand == "bmw"
+    assert auto[106].year is None and auto[106].fuel == "electric"
 
 
-def test_clean_solis3c_trukstosas_vertibas_ir_none(conn):
-    a = _pec_id(clean.load_cars(conn))[106]  # elektroauto bez gada un nobraukuma
-    assert a.year is None
-    assert a.mileage_km is None
-    assert a.engine_l is None
-    assert a.fuel == "electric"
-    assert a.price_eur == 25000
+def test_clean_solis5c_neapstradatus_neatgriez(neapstradata):
+    # Ja process vēl nav izsaukts, apstrādāto vērtību nav, un analīzei tādus nedrīkst dot.
+    assert clean.load_cars(neapstradata) == []
+    assert clean.load_phones(neapstradata) == []
 
 
-# ---------------------------------------------------------------- 4. solis: load_phones
-def test_clean_solis4_parasts_telefons(conn):
+# ---------------------------------------------------------------- 6. solis: load_phones
+def test_clean_solis6_parasts_telefons(conn):
     tel = _pec_id(clean.load_phones(conn))
     assert tel[301] == PhoneListing(
         ad_id=301, model="iPhone 13", memory_gb=128, condition="lietota",
@@ -138,22 +204,15 @@ def test_clean_solis4_parasts_telefons(conn):
     )
 
 
-def test_clean_solis4b_izmet_perku_un_citu_marku(conn):
-    ids = set(_pec_id(clean.load_phones(conn)))
-    assert 302 not in ids  # "pērku"
-    assert 305 not in ids  # Samsung iPhone sadaļā
-    assert ids == {301, 303, 304}
-
-
-def test_clean_solis4c_trukstosas_un_divainas_vertibas(conn):
+def test_clean_solis6b_tikai_derigie(conn):
     tel = _pec_id(clean.load_phones(conn))
-    assert tel[303].memory_gb is None and tel[303].condition is None  # "-" -> None
-    assert tel[304].memory_gb == 1  # lēmums: pagaidām nelabo (1 / 1000 / 1024)
-    assert tel[304].condition == "jaun."
+    assert set(tel) == {301, 303, 304}  # bez 302 (buy), 305 (other_brand)
+    assert tel[303].memory_gb is None and tel[303].condition is None
 
 
-# ---------------------------------------------------------------- 5. solis: tukša datubāze
-def test_clean_solis5_tuksa_datubaze():
+# ---------------------------------------------------------------- 7. solis: tukša datubāze
+def test_clean_solis7_tuksa_datubaze():
     c = db.connect(":memory:")
+    assert clean.process(c) == (0, 0)
     assert clean.load_cars(c) == []
     assert clean.load_phones(c) == []
