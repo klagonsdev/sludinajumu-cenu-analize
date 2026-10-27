@@ -1,5 +1,17 @@
 ## Darba žurnāls
 
+### 2026-10-27 Apstrādāto vērtību glabāšana
+
+- Ko izdarīju
+  - Pēc sarunas ar vadītāju nolēmu apstrādātās vērtības glabāt datubāzē (D21).
+  - Konceptuālajā modelī pie Car_Details un Phone_Details tagad ir 0..1, jo sludinājumam ir tikai viena no detaļu tabulām.
+  - Kolonnas ar tekstu no lapas pārsauktas ar galotni _raw, un blakus pievienotas apstrādātās kolonnas un exclude_reason.
+  - Failā clean.py uzrakstīju funkciju process. Tā visiem sludinājumiem aprēķina vērtības un atzīmē izslēgšanas iemeslu (buy, no_price, other_brand). Funkcijas load_cars un load_phones tagad tikai nolasa gatavās vērtības.
+  - savakt.py pēc vākšanas izsauc funkciju process.
+  - Serverī kolonnas pārsauktas un pievienotas ar ALTER TABLE. Apstrādāti 28 204 sludinājumi, no tiem izslēgti 1 431.
+  - Izdzēsu vienreizējos migrācijas failus.
+
+
 ### 2026-10-25 - Datu apstrādes modulis
 
 - Ko izdarīju:
@@ -133,4 +145,6 @@ Ielādes tests
 | D16 | Ikdienas vākšana PythonAnywhere (EU serveris), katru dienu 04:00 UTC | dators nav vienmēr ieslēgts; serveris Eiropā; ss.lv serveri nebloķē (pārbaudīts) |
 | D17 | Auto sludinājumiem reģions netiek glabāts | ss.lv auto saraksta lapā reģiona nav, tas ir tikai detaļlapā (skat. D4) |
 | D18 | Datubāze sadalīta 6 tabulās | nav tukšu kolonnu; jaunai kategorijai pietiek ar jaunu detaļu tabulu; sadaļa un kategorija glabātas vienreiz |
-| D19 | Apstrādātie dati netiek glabāti, apstrādes modulis tos katru reizi aprēķina no teksta un nodod analīzei | viens datu avots (D13). Values.py uzlabojumi uzreiz attiecas uz visiem datie. Ātrums pietiekams (~75 000 sludinājumu dažās sekundēs) |
+| D19 | Apstrādātie dati netiek glabāti, apstrādes modulis tos katru reizi aprēķina no teksta un nodod analīzei (aizstāts ar D21)| viens datu avots (D13). Values.py uzlabojumi uzreiz attiecas uz visiem datiem. Ātrums pietiekams (~75 000 sludinājumu dažās sekundēs) |
+| D20 | Analīzē neizmanto "pērku" sludinājumus, sludinājumus bez cenas un citu marku sludinājumus. Tie paliek datubāzē ar atzīmi exclude_reason (buy, no_price, other_brand). Ja gadā, atmiņā vai stāvoklī ir "-", vērtība ir tukša, bet sludinājums paliek. | Pērku sludinājumiem nav pārdošanas cenas (D7). Citas markas sabojātu marku statistiku. Atzīme ļauj saskaitīt, cik sludinājumu izslēgts un kāpēc. |
+| D21 | Apstrādātās vērtības glabā datubāzē blakus tekstam no lapas (kolonnas ar galotni _raw). Aizstāj D19. | Skaidrāka datu plūsma, ko ieteica vadītāja. Teksts paliek kā avots, un process katru reizi pārrēķina visu, tāpēc vērtības vienmēr atbilst values.py. |
