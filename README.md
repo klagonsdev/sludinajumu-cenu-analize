@@ -24,7 +24,6 @@ docs/piezimes.md    Darba žurnāls
 - Netiek glabāts pārdevēja vārds, tālrunis, e-pasts, auto VIN vai numura zīme.
 - Pieprasījumi tiek sūtīti ar User-Agent, kas nosauc projektu.
 - Vākšanā starp lapām ir 2 sekunžu pauze.
-- Vākšana notiek reizi dienā, apmēram 1 000 lapu.
 
 ## Kā palaist
 
@@ -38,5 +37,5 @@ docs/piezimes.md    Darba žurnāls
 
 ## Datubāze
 
-- Datubāzē ir sešas tabulas (categories, sections, listings, car_details, phone_details, crawl_runs).
-- Vērtības glabājas kā teksts no lapas, un skaitļos tās pārvērš processing/.
+- Datubāzē ir septiņas tabulas (categories, sections, listings, car_details, phone_details, crawl_runs, reposts).
+- Kolonnās ar galotni _raw glabājas teksts no lapas, blakus esošās kolonnas aizpilda processing/, bet tabulu reposts aizpilda analysis/

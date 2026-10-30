@@ -1,4 +1,5 @@
-"""Ikdienas vākšanas skripts. Katrai kategorijai un sadaļai apiet visas lapas, saglabā sludinājumus datubāzē, ieraksta vākšanas dienasgrāmatā un beigās apstrādā visus sludinājumus.
+"""Ikdienas vākšanas skripts. Katrai kategorijai un sadaļai apiet visas lapas, saglabā sludinājumus datubāzē,
+ieraksta vākšanas dienasgrāmatā un beigās apstrādā visus sludinājumus un atrod pārpublicētos.
 $env:PYTHONPATH="src"; python scripts/savakt.py
 """
 from datetime import date
@@ -7,6 +8,7 @@ from sludinajumi.collector.crawler import crawl_section
 from sludinajumi.config.categories import IPHONE, AUTO
 from sludinajumi.storage.db import connect, save_listings, save_crawl_run, add_section
 from sludinajumi.processing.clean import process
+from sludinajumi.analysis.reposts import find_reposts
 
 today = date.today().isoformat()
 Path("data").mkdir(exist_ok=True) # izveido mapi data, ja tās nav; SQLite pats mapi neizveido
@@ -22,5 +24,7 @@ for profils in [IPHONE, AUTO]:
         print(f"{sadala}: {rez.pages} lapas, {len(rez.listings)} sludinājumi, {jauni} jauni, {atkartoti} atkārtoti, {rez.stop_reason}")
 
 kopa, izslegti = process(conn)          # pēc vākšanas pārrēķina apstrādātās vērtības visiem sludinājumiem
-print(f"Apstrādāti kopā {kopa} sludinājumi no kuriem izslēgti ir {izslegti} sludinājumi.")
+reposts = find_reposts(conn)
+print()
+print(f"Apstrādāti kopā {kopa} sludinājumi no kuriem izslēgti ir {izslegti} sludinājumi. Tika atrasti {reposts} pārpublicēšanas pāri.")
 conn.close()

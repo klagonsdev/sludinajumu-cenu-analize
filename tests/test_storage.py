@@ -1,10 +1,13 @@
-"""Testi src/sludinajumi/storage/db.py (SQLite datubāze, 3. versija).
+"""Testi src/sludinajumi/storage/db.py (SQLite datubāze, 4. versija).
 Struktūra atbilst konceptuālajam modelim: categories, sections, listings,
-car_details, phone_details, crawl_runs.
+car_details, phone_details, crawl_runs, reposts.
+
 Testos izmanto ":memory:" (datubāze tikai atmiņā) vai pagaidu failu (tmp_path).
 
-    python -m pytest tests/test_storage.py -k solis1 -v
+    python -m pytest tests/test_storage.py -k solis8 -v
 """
+import sqlite3
+
 import pytest
 
 from sludinajumi.common.models import RawListing
@@ -19,6 +22,7 @@ KOLONNAS = {
                     "year", "engine_l", "fuel", "mileage_km"},
     "phone_details": {"ad_id", "model", "memory_raw", "condition_raw", "memory_gb", "condition"},
     "crawl_runs": {"id", "run_date", "section_id", "pages", "listing_count", "stop_reason"},
+    "reposts": {"old_ad_id", "new_ad_id", "similarity"},
 }
 
 # SQLite kolonnas tips nosaka, kā vērtība tiek glabāta: TEXT kolonnā skaitlis 2017 kļūtu par tekstu "2017".
@@ -39,6 +43,9 @@ TIPI = {
     ("phone_details", "condition_raw"): "TEXT",
     ("phone_details", "memory_gb"): "INTEGER",
     ("phone_details", "condition"): "TEXT",
+    ("reposts", "old_ad_id"): "INTEGER",
+    ("reposts", "new_ad_id"): "INTEGER",
+    ("reposts", "similarity"): "REAL",
 }
 
 AUDI_URL = "https://www.ss.lv/lv/transport/cars/audi/"
@@ -274,3 +281,82 @@ def test_storage_solis7_dati_saglabajas_faila(tmp_path):
     conn2 = db.connect(cels)
     for tabula in ("categories", "sections", "listings", "car_details", "crawl_runs"):
         assert _skaits(conn2, tabula) == 1, f"tabula {tabula} pēc aizvēršanas tukša"
+
+
+# ---------------------------------------------------------------- 8. solis: pārpublicēšanas pāri (reposts)
+def _cetri_sludinajumi(conn):
+    """Datubāze ar sludinājumiem 1, 2, 3, 4 (pāriem vajag īstus sludinājumus, jo reposts uz tiem norāda)."""
+    audi = _audi(conn)
+    db.save_listings(conn, audi, [_sludinajums(i, model="A6") for i in (1, 2, 3, 4)], "2026-10-17")
+
+
+def _pari(conn):
+    return conn.execute("SELECT old_ad_id, new_ad_id, similarity FROM reposts ORDER BY old_ad_id").fetchall()
+
+
+def test_storage_solis8_save_reposts_saglaba_parus():
+    conn = db.connect(":memory:")
+    _cetri_sludinajumi(conn)
+    assert db.save_reposts(conn, [(1, 2, 0.95), (3, 4, 0.61)]) == 2  # atgriež saglabāto pāru skaitu
+    assert _pari(conn) == [(1, 2, 0.95), (3, 4, 0.61)]
+
+
+def test_storage_solis8b_otra_reize_aizstaj_vecos_parus():
+    # Pārus katru dienu aprēķina no jauna, tāpēc vecie jāizdzēš, nevis jāpieliek klāt.
+    conn = db.connect(":memory:")
+    _cetri_sludinajumi(conn)
+    db.save_reposts(conn, [(1, 2, 0.95)])
+    assert db.save_reposts(conn, [(3, 4, 0.80)]) == 1
+    assert _pari(conn) == [(3, 4, 0.80)]
+
+
+def test_storage_solis8c_tukss_saraksts_izdzes_visu():
+    conn = db.connect(":memory:")
+    _cetri_sludinajumi(conn)
+    db.save_reposts(conn, [(1, 2, 0.95)])
+    assert db.save_reposts(conn, []) == 0
+    assert _pari(conn) == []
+
+
+def test_storage_solis8d_vecais_sludinajums_tikai_viena_pari():
+    # old_ad_id ir PRIMARY KEY: vienu pazudušo sludinājumu nevar sasaistīt ar diviem jauniem.
+    conn = db.connect(":memory:")
+    _cetri_sludinajumi(conn)
+    conn.execute("INSERT INTO reposts (old_ad_id, new_ad_id, similarity) VALUES (1, 2, 0.9)")
+    with pytest.raises(sqlite3.IntegrityError):
+        conn.execute("INSERT INTO reposts (old_ad_id, new_ad_id, similarity) VALUES (1, 3, 0.9)")
+
+
+def test_storage_solis8e_jaunais_sludinajums_tikai_viena_pari():
+    # new_ad_id ir UNIQUE: vienu jauno sludinājumu nevar piesaistīt diviem pazudušajiem.
+    conn = db.connect(":memory:")
+    _cetri_sludinajumi(conn)
+    conn.execute("INSERT INTO reposts (old_ad_id, new_ad_id, similarity) VALUES (1, 2, 0.9)")
+    with pytest.raises(sqlite3.IntegrityError):
+        conn.execute("INSERT INTO reposts (old_ad_id, new_ad_id, similarity) VALUES (3, 2, 0.9)")
+
+
+def test_storage_solis8f_neeksistejoss_sludinajums_met_kludu():
+    # REFERENCES listings(ad_id): pārī var būt tikai sludinājumi, kas ir tabulā listings.
+    conn = db.connect(":memory:")
+    _cetri_sludinajumi(conn)
+    with pytest.raises(sqlite3.IntegrityError):
+        conn.execute("INSERT INTO reposts (old_ad_id, new_ad_id, similarity) VALUES (1, 999, 0.9)")
+
+
+def test_storage_solis8g_pari_saglabajas_faila(tmp_path):
+    cels = str(tmp_path / "test.db")
+    conn = db.connect(cels)
+    _cetri_sludinajumi(conn)
+    db.save_reposts(conn, [(1, 2, 0.95)])
+    conn.close()
+    assert _pari(db.connect(cels)) == [(1, 2, 0.95)]
+
+
+def test_storage_solis8h_kede_viens_sludinajums_ka_jaunais_un_vecais():
+    # Cena 10000 -> 9500 -> 9000: sludinājums 2 ir jaunais pirmajā pārī un vecais otrajā.
+    # PRIMARY KEY un UNIQUE ir dažādās kolonnās, tāpēc tas ir atļauts, un ķēdi var izsekot.
+    conn = db.connect(":memory:")
+    _cetri_sludinajumi(conn)
+    assert db.save_reposts(conn, [(1, 2, 0.95), (2, 3, 0.90)]) == 2
+    assert _pari(conn) == [(1, 2, 0.95), (2, 3, 0.90)]

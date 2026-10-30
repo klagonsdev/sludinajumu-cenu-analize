@@ -1,5 +1,23 @@
 ## Darba žurnāls
 
+### 2026-10-30 Pārpublicēšanas noteikšana
+
+- Ko izdarīju
+  - Izmantoju difflib, lai noteiktu virsrakstu līdzību.
+  - db.py pievienoju tabulu reposts un funkciju save_reposts (D24).
+  - Uzrakstīju moduli analysis/reposts.py ar tam nepieciešamajām funkcijām.
+  - savakt.py pēc apstrādes izsauc find_reposts.
+
+
+### 2026-10-29 Dokumentācija
+
+- Ko izdarīju
+  - Uzzīmēju loģisko datu bāzes modeli un uzrakstīju aprakstus konceptuālajam, loģiskajam un fiziskajam modelim.
+  - Pārskatīju ievadu un literatūras sarakstu.
+  - Pārlasīju ss.lv lietošanas noteikumus un robots.txt. Noteikumi attiecas uz tiem, kas ievieto sludinājumus, un sistēmas izmantotās saraksta lapas robots.txt nav aizliegtas.
+  - Uzrakstīju 1.2, 1.3, 1.5 un 1.6 nodaļu. Iespējams nāksies labot.
+
+
 ### 2026-10-27 Apstrādāto vērtību glabāšana
 
 - Ko izdarīju
@@ -148,3 +166,6 @@ Ielādes tests
 | D19 | Apstrādātie dati netiek glabāti, apstrādes modulis tos katru reizi aprēķina no teksta un nodod analīzei (aizstāts ar D21)| viens datu avots (D13). Values.py uzlabojumi uzreiz attiecas uz visiem datiem. Ātrums pietiekams (~75 000 sludinājumu dažās sekundēs) |
 | D20 | Analīzē neizmanto "pērku" sludinājumus, sludinājumus bez cenas un citu marku sludinājumus. Tie paliek datubāzē ar atzīmi exclude_reason (buy, no_price, other_brand). Ja gadā, atmiņā vai stāvoklī ir "-", vērtība ir tukša, bet sludinājums paliek. | Pērku sludinājumiem nav pārdošanas cenas (D7). Citas markas sabojātu marku statistiku. Atzīme ļauj saskaitīt, cik sludinājumu izslēgts un kāpēc. |
 | D21 | Apstrādātās vērtības glabā datubāzē blakus tekstam no lapas (kolonnas ar galotni _raw). Aizstāj D19. | Skaidrāka datu plūsma, ko ieteica vadītāja. Teksts paliek kā avots, un process katru reizi pārrēķina visu, tāpēc vērtības vienmēr atbilst values.py. |
+| D22 | "Maiņai" sludinājumi citas markas sarakstā netiek pārvietoti, tie izslēgti kā other_brand | Tikai ap 0,6 % sludinājumu |
+| D23 | Pārpublicēšanu nosaka pēc sakrītošiem laukiem un virsrakstu līdzības (auto vismaz 0,50, iPhone vismaz 0,90) | Robežas izvēlētas pēc novērtētiem pāriem |
+| D24 | Pārpublicēšanas pāri glabājas tabulā reposts, ko katru dienu pārrēķina | Saite starp diviem sludinājumiem, vēsture paliek tabulā listings |

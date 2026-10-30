@@ -1,10 +1,10 @@
-"""SQLite datubāze ar kategorijām, sadaļām, sludinājumiem un vākšanas dienasgrāmatu.
+"""SQLite datubāze ar kategorijām, sadaļām, sludinājumiem, vākšanas dienasgrāmatu un pārpublicēšanas pāriem.
 Kolonnās ar galotni _raw glabājas teksts no lapas, pārējās vērtības aprēķina processing/clean.py."""
 
 import sqlite3
 
 def connect(path):
-    """Atver vai izveido datubāzi, ieslēdz ārējo atslēgu pārbaudi un izveido visas 6 tabulas, ja to vēl nav."""
+    """Atver vai izveido datubāzi, ieslēdz ārējo atslēgu pārbaudi un izveido visas 7 tabulas, ja to vēl nav."""
     conn = sqlite3.connect(path)
     conn.execute("PRAGMA foreign_keys = ON") # SQLite REFERENCES pārbauda tikai, ja to ieslēdz katram savienojumam
 
@@ -76,6 +76,14 @@ def connect(path):
                     )
             """)
 
+    conn.execute("""
+                    CREATE TABLE IF NOT EXISTS reposts (
+                        old_ad_id INTEGER PRIMARY KEY REFERENCES listings(ad_id),
+                        new_ad_id INTEGER NOT NULL UNIQUE REFERENCES listings(ad_id),
+                        similarity REAL
+                        )
+                """)                    # old_ad_id katram sludinājumam var būt tikai viens nākamais. new_ad_id katram sludinājumam var būt tikai viens iepriekšējais
+    
     conn.commit()
     return conn
 
@@ -139,3 +147,15 @@ def save_crawl_run(conn, run_date, section_id, pages, listing_count, stop_reason
         (run_date, section_id, pages, listing_count, stop_reason)
     )
     conn.commit()
+
+def save_reposts(conn, pairs):
+    """Aizstāj visus pārpublicēšanas pārus ar jaunajiem un atgriež saglabāto pāru skaitu."""
+    conn.execute("""DELETE FROM reposts""") # pārus katru reizi aprēķina no jauna, tāpēc vecos vispirms izdzēš
+    conn.executemany(
+            """INSERT INTO reposts (
+                    old_ad_id, new_ad_id, similarity)
+                VALUES (?, ?, ?)""",
+            (pairs)
+        )
+    conn.commit()
+    return len(pairs)
