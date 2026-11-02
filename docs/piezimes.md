@@ -1,5 +1,14 @@
 ## Darba žurnāls
 
+### 2026-11-02 Pārpublicēšanas precizitāte un dokumentācija
+
+- Ko izdarīju
+  - Pārbaudīju servera datus. Visas dienas līdz 2.11 savāktas pilnībā, un ss.lv izmaiņa 30.10 vākšanu neietekmēja. Tabulā reposts ir 512 pāri.
+  - Konceptuālajā, loģiskajā un fiziskajā modelī pievienoju tabulu reposts. Konceptuālajā modelī ir divas saites "ir vecais" un "ir jaunais", jo sludinājums pārpublicēšanā var būt divās lomās.
+  - 0. un 1. līmeņa DPD žurnāls tagad iet uz administratoru, un 1. līmenī vākšanas modulis palaiž pārpublicēšanas noteikšanu.
+  - Dokumentācijā papildināju 2.1, 3.1.1 un 3.1.2 nodaļu un uzrakstīju 1.4 nodaļu.
+
+
 ### 2026-10-30 Pārpublicēšanas noteikšana
 
 - Ko izdarīju
