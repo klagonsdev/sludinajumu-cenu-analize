@@ -9,7 +9,7 @@ src/sludinajumi/
   collector/    M1  Datu vākšana (ss.lv lapu parsēšana)
   storage/      M2  Glabāšana (SQLite)
   processing/   M3  Datu apstrāde (teksta pārvēršana skaitļos, nederīgu sludinājumu atmešana)
-  analysis/     M4  Cenu analīze (plānots)
+  analysis/     M4  Cenu analīze (pārpublicēšana, segmentu cenas, cenu izmaiņas laikā)
   interface/    M5  Atskaites un saskarne (plānots)
   common/           Kopīgās datu struktūras
   config/           Kategoriju profili (kolonnas, adreses)
@@ -38,4 +38,4 @@ docs/piezimes.md    Darba žurnāls
 ## Datubāze
 
 - Datubāzē ir septiņas tabulas (categories, sections, listings, car_details, phone_details, crawl_runs, reposts).
-- Kolonnās ar galotni _raw glabājas teksts no lapas, blakus esošās kolonnas aizpilda processing/, bet tabulu reposts aizpilda analysis/
+- Kolonnās ar galotni _raw glabājas teksts no lapas, blakus esošās kolonnas aizpilda processing/, bet tabulu reposts aizpilda analysis/.

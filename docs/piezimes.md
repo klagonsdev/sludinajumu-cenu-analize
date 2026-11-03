@@ -1,5 +1,14 @@
 ## Darba žurnāls
 
+### 2026-11-03 Segmentu cenas
+
+- Ko izdarīju
+  - Izlēmu, kā veidot segmentus (D25).
+  - Uzrakstīju moduli analysis/prices.py. Tas sagrupē dienā aktīvos sludinājumus segmentos un katram aprēķina skaitu, 1. kvartili, mediānu un 3. kvartili.
+  - Pievienoju cenu izmaiņas laikā. Katrai vākšanas dienai aprēķina segmenta mediānu un tās izmaiņu procentos no pirmās līdz pēdējai dienai.
+  - Uz 2.11 datiem ir 1 193 auto un 65 iPhone segmenti. No 183 lielākajiem auto segmentiem 86 mediāna kritās un 80 pieauga, tāpēc vispārēja cenu krituma 17 dienās nav.
+
+
 ### 2026-11-02 Pārpublicēšanas precizitāte un dokumentācija
 
 - Ko izdarīju
@@ -178,3 +187,4 @@ Ielādes tests
 | D22 | "Maiņai" sludinājumi citas markas sarakstā netiek pārvietoti, tie izslēgti kā other_brand | Tikai ap 0,6 % sludinājumu |
 | D23 | Pārpublicēšanu nosaka pēc sakrītošiem laukiem un virsrakstu līdzības (auto vismaz 0,50, iPhone vismaz 0,90) | Robežas izvēlētas pēc novērtētiem pāriem |
 | D24 | Pārpublicēšanas pāri glabājas tabulā reposts, ko katru dienu pārrēķina | Saite starp diviem sludinājumiem, vēsture paliek tabulā listings |
+| D25 | Segmenti. Auto marka, modelis, gads. iPhone modelis, atmiņa, stāvoklis. Vismaz 5 dienā aktīvi sludinājumi | Gads un stāvoklis visvairāk ietekmē cenu |
