@@ -1,5 +1,13 @@
 ## Darba žurnāls
 
+### 2026-11-04 Izdevīgie un neizdevīgie sludinājumi
+
+- Ko izdarīju
+  - Uzrakstīju moduli analysis/deals.py. Tas katra dienā aktīvā sludinājuma cenu salīdzina ar sava segmenta kvartilēm un piešķir atzīmi (D26).
+  - Uz 2.11 datiem 210 auto un 14 iPhone atzīmēti kā aizdomīgi lēti. Lētākais iPhone izņēmums ir telefons rezerves daļām.
+  - Izdevīgākajiem auto bieži ir ļoti liels nobraukums, tāpēc atzīme jāskatās kopā ar nobraukumu.
+
+
 ### 2026-11-03 Segmentu cenas
 
 - Ko izdarīju
@@ -188,3 +196,4 @@ Ielādes tests
 | D23 | Pārpublicēšanu nosaka pēc sakrītošiem laukiem un virsrakstu līdzības (auto vismaz 0,50, iPhone vismaz 0,90) | Robežas izvēlētas pēc novērtētiem pāriem |
 | D24 | Pārpublicēšanas pāri glabājas tabulā reposts, ko katru dienu pārrēķina | Saite starp diviem sludinājumiem, vēsture paliek tabulā listings |
 | D25 | Segmenti. Auto marka, modelis, gads. iPhone modelis, atmiņa, stāvoklis. Vismaz 5 dienā aktīvi sludinājumi | Gads un stāvoklis visvairāk ietekmē cenu |
+| D26 | Izdevīgumu nosaka pēc segmenta kvartilēm un John Tukey robežām (1,5 IQR) | standarta metode, pielāgojas katra segmenta cenu izkliedei |

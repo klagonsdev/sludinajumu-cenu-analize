@@ -9,7 +9,7 @@ src/sludinajumi/
   collector/    M1  Datu vākšana (ss.lv lapu parsēšana)
   storage/      M2  Glabāšana (SQLite)
   processing/   M3  Datu apstrāde (teksta pārvēršana skaitļos, nederīgu sludinājumu atmešana)
-  analysis/     M4  Cenu analīze (pārpublicēšana, segmentu cenas, cenu izmaiņas laikā)
+  analysis/     M4  Cenu analīze (pārpublicēšana, segmentu cenas, cenu izmaiņas laikā, izdevīgie sludinājumi)
   interface/    M5  Atskaites un saskarne (plānots)
   common/           Kopīgās datu struktūras
   config/           Kategoriju profili (kolonnas, adreses)
