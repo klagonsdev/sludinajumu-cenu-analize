@@ -1,5 +1,12 @@
 ## Darba žurnāls
 
+## 13.11.2026
+
+- Izveidoju analysis/chains.py, kas no tabulas reposts saliek pārpublicēšanas ķēdes.
+- Katrai ķēdei aprēķina cenas pēc kārtas, cenas izmaiņu procentos un dienas pārdošanā.
+- Ķēdes var sakārtot pēc lielākā krituma un atlasīt tikai tās, kurām cena mainījusies.
+
+
 ### 2026-11-04 Izdevīgie un neizdevīgie sludinājumi
 
 - Ko izdarīju
