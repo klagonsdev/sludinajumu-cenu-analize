@@ -159,3 +159,16 @@ def save_reposts(conn, pairs):
         )
     conn.commit()
     return len(pairs)
+
+def latest_runs(conn):
+    """Katrai sadaļai atgriež tās pēdējo vākšanas reizi, sakārtotu pēc kategorijas un sadaļas."""
+    rindas = conn.execute(
+                """SELECT sections.category_key, sections.name, crawl_runs.run_date,
+                crawl_runs.pages, crawl_runs.listing_count, crawl_runs.stop_reason
+                FROM crawl_runs
+                JOIN sections ON sections.id = crawl_runs.section_id
+                ORDER BY crawl_runs.id""").fetchall()
+    pedejas = {}
+    for rinda in rindas:
+        pedejas[(rinda[0], rinda[1])] = rinda
+    return sorted(pedejas.values())

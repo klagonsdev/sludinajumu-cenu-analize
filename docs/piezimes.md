@@ -1,6 +1,12 @@
 ## Darba žurnāls
 
-## 13.11.2026
+### 2026-11-18 Flask saskarne
+
+- Uzstādīju Flask un izveidoju saskarnes sākumlapu.
+- Pievienoju db.latest_runs, kas katrai sadaļai atgriež pēdējo vākšanas reizi.
+- Izveidoju vākšanas pārskata lapu, kurā administrators redz, vai visas sadaļas savāktas pilnībā.
+
+### 2026-11-13 Pārpublicēšanas ķēdes
 
 - Izveidoju analysis/chains.py, kas no tabulas reposts saliek pārpublicēšanas ķēdes.
 - Katrai ķēdei aprēķina cenas pēc kārtas, cenas izmaiņu procentos un dienas pārdošanā.

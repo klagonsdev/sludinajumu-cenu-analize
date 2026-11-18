@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+    <meta charset="utf-8">
+    <title>{{ virsraksts }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <h1>{{ virsraksts }}</h1>
+    <table>
+        <tr>
+            <th>Kategorija</th>
+            <th>Sadaļa</th>
+            <th>Datums</th>
+            <th class="skaitlis">Lapas</th>
+            <th class="skaitlis">Sludinājumi</th>
+            <th>Statuss</th>
+        </tr>
+        {% for kategorija, sadala, datums, lapas, sludinajumi, iemesls in reizes %}
+            <tr {% if iemesls != "done" %}class="kluda"{% endif %}>
+                <td>{{ kategorija }}</td>
+                <td>{{ sadala }}</td>
+                <td>{{ datums }}</td>
+                <td class="skaitlis">{{ lapas }}</td>
+                <td class="skaitlis">{{ sludinajumi }}</td>
+                <td>{{ iemesls }}</td>
+            </tr>
+        {% endfor %}
+    </table>
+</body>
+</html>
