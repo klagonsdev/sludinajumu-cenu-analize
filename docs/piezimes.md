@@ -1,16 +1,26 @@
 ## Darba žurnāls
 
+- Ko izdarīju
+  - Izveidoju kopējo veidni base.html, ko manto visas saskarnes lapas (D27). Tajā ir navigācija ar saitēm uz sākumlapu, vākšanas pārskatu un ķēžu lapu.
+  - Navigācijai pievienoju stilu ar atstarpēm, līniju zem joslas un pasvītrojumu, kad virs saites ir pele.
+  - Izveidoju lapu /kedes, kas rāda pārpublicēšanas ķēdes no funkcijas repost_chains. Tabulā ir virsraksts ar saiti uz ss.lv, kategorija, cenas, izmaiņa procentos un dienas pārdošanā.
+  - Funkcijai repost_chains pievienoju parametru only_active, un ķēžu lapā rādu tikai ķēdes ar cenas maiņu, kas vēl ir pārdošanā (D28).
+
+
 ### 2026-11-18 Flask saskarne
 
-- Uzstādīju Flask un izveidoju saskarnes sākumlapu.
-- Pievienoju db.latest_runs, kas katrai sadaļai atgriež pēdējo vākšanas reizi.
-- Izveidoju vākšanas pārskata lapu, kurā administrators redz, vai visas sadaļas savāktas pilnībā.
+- Ko izdarīju
+  - Uzstādīju Flask un izveidoju saskarnes sākumlapu.
+  - Pievienoju db.latest_runs, kas katrai sadaļai atgriež pēdējo vākšanas reizi.
+  - Izveidoju vākšanas pārskata lapu, kurā administrators redz, vai visas sadaļas savāktas pilnībā.
+
 
 ### 2026-11-13 Pārpublicēšanas ķēdes
 
-- Izveidoju analysis/chains.py, kas no tabulas reposts saliek pārpublicēšanas ķēdes.
-- Katrai ķēdei aprēķina cenas pēc kārtas, cenas izmaiņu procentos un dienas pārdošanā.
-- Ķēdes var sakārtot pēc lielākā krituma un atlasīt tikai tās, kurām cena mainījusies.
+- Ko izdarīju
+  - Izveidoju analysis/chains.py, kas no tabulas reposts saliek pārpublicēšanas ķēdes.
+  - Katrai ķēdei aprēķina cenas pēc kārtas, cenas izmaiņu procentos un dienas pārdošanā.
+  - Ķēdes var sakārtot pēc lielākā krituma un atlasīt tikai tās, kurām cena mainījusies.
 
 
 ### 2026-11-04 Izdevīgie un neizdevīgie sludinājumi
@@ -210,3 +220,5 @@ Ielādes tests
 | D24 | Pārpublicēšanas pāri glabājas tabulā reposts, ko katru dienu pārrēķina | Saite starp diviem sludinājumiem, vēsture paliek tabulā listings |
 | D25 | Segmenti. Auto marka, modelis, gads. iPhone modelis, atmiņa, stāvoklis. Vismaz 5 dienā aktīvi sludinājumi | Gads un stāvoklis visvairāk ietekmē cenu |
 | D26 | Izdevīgumu nosaka pēc segmenta kvartilēm un John Tukey robežām (1,5 IQR) | standarta metode, pielāgojas katra segmenta cenu izkliedei |
+| D27 | Saskarnes lapām ir kopīga veidne base.html ar navigāciju | Kopīgā daļa ir vienā vietā, un katra lapa satur tikai savu saturu |
+| D28 | Ķēžu lapā rāda tikai ķēdes ar cenas maiņu, kuru jaunākais sludinājums redzēts pēdējā vākšanā | Administratoram svarīgas tās preces, kas vēl ir pārdošanā |
