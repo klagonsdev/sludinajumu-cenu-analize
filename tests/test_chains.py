@@ -130,3 +130,30 @@ def test_chains_solis4b_tikai_ar_cenas_mainu(conn):
 
 def test_chains_solis4c_tuksa_datubaze():
     assert chains.repost_chains(db.connect(":memory:")) == []
+
+
+# ---------------------------------------------------------------- 5. solis: tikai ķēdes, kas vēl ir pārdošanā
+def test_chains_solis5_last_seen(conn):
+    rez = chains.chain_summary(conn, [101, 102, 103])
+    assert rez["last_seen"] == "2026-10-30"                            # jaunākā sludinājuma (103) pēdējā diena
+
+
+def test_chains_solis5b_tikai_aktivas(conn):
+    # jaunākā diena datubāzē ir 30.10, un tajā redzēts tikai 103, tāpēc paliek tikai viena ķēde
+    rez = chains.repost_chains(conn, only_active=True)
+    assert [r["ads"] for r in rez] == [[101, 102, 103]]
+
+
+def test_chains_solis5c_aktivas_un_ar_cenas_mainu(conn):
+    rez = chains.repost_chains(conn, only_changed=True, only_active=True)
+    assert [r["ads"] for r in rez] == [[101, 102, 103]]
+
+
+def test_chains_solis5d_bez_parametra_visas(conn):
+    # bez only_active rezultāts ir tāds pats kā iepriekš, tātad vecie izsaukumi nemainās
+    rez = chains.repost_chains(conn)
+    assert len(rez) == 3
+
+
+def test_chains_solis5e_tuksa_datubaze():
+    assert chains.repost_chains(db.connect(":memory:"), only_active=True) == []

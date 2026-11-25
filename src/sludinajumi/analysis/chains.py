@@ -2,6 +2,7 @@
 un aprēķina, kā mainījusies cena un cik ilgi sludinājums bijis atkīvs."""
 
 from datetime import date
+from sludinajumi.analysis.prices import latest_day
 
 def build_chains(pairs):
     """No pārpublicēšanas pāriem saliek ķēdes, piemēram, (1, 2) un (2, 3) kļūst par [1, 2, 3]."""
@@ -53,18 +54,23 @@ def chain_summary(conn, chain):
         "title": virsraksts,
         "url": adrese,
         "category": kategorija,
+        "last_seen": pedeja_diena,
     }
 
-def repost_chains(conn, only_changed=False):
+def repost_chains(conn, only_changed=False, only_active=False):
     """Atgriež visu ķēžu kopsavilkumus, sakārtotus no lielākā cenas krituma līdz lielākajam pieaugumam.
-    Ja only_changed ir True, ķēdes ar nemainītu cenu izlaiž."""
+    Ja only_changed ir True, ķēdes ar nemainītu cenu izlaiž.
+    Ja only_active ir True, izlaiž ķēdes, kuru jaunākais sludinājums nav redzēts pēdējā vākšanā."""
     pairs = load_pairs(conn)
     chains = build_chains(pairs)
+    jaunaka_diena = latest_day(conn)
 
     summaries = []
     for chain in chains:
         kopsavilkums = chain_summary(conn, chain)
         if only_changed and kopsavilkums["change"] == 0:
+            continue
+        if only_active and kopsavilkums["last_seen"] != jaunaka_diena:
             continue
         summaries.append(kopsavilkums)
 

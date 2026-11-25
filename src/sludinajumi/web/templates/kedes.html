@@ -1,0 +1,24 @@
+{# Pārpublicēšanas ķēdes ar cenas maiņu, rāda ķēdes, kas ir pāŗdošanā. M4-5 #}
+
+{% extends "base.html" %}
+{% block saturs %}
+<table>
+    <tr>
+        <th>Virsraksts</th>
+        <th>Kategorija</th>
+        <th>Cenas</th>
+        <th class="skaitlis">Izmaiņa %</th>
+        <th class="skaitlis">Dienas</th>
+    </tr>
+    {% for kede in kedes %}
+        <tr>
+            <td><a href="{{ kede.url }}">{{ kede.title }}</a></td>
+            <td>{{ kede.category }}</td>
+            <td>{{ kede.prices|join(" → ") }}</td>
+            <td class="skaitlis">{{ "%.1f"|format(kede.change) }}</td>
+            <td class="skaitlis">{{ kede.days }}</td>
+        </tr>
+    {% endfor %}
+</table>
+
+{% endblock %}

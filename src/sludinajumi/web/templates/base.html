@@ -1,0 +1,19 @@
+{# Kopējā veidne visām saskarnes lapām ar navigāciju. Katra lapa aizpilda bloku saturs. #}
+
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+    <meta charset="utf-8">
+    <title>{{ virsraksts }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <nav>
+        <a href="/">Sākums</a>
+        <a href="/vaksana">Vākšana</a>
+        <a href="/kedes">Ķēdes</a>
+    </nav>
+    <h1>{{ virsraksts }}</h1>
+    {% block saturs %}{% endblock %}
+</body>
+</html>
