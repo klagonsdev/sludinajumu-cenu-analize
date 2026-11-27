@@ -1,5 +1,15 @@
 ## Darba žurnāls
 
+### 2026-11-27 Segmentu cenu lapa
+
+- Ko izdarīju
+  - Izveidoju lapu /segmenti, kas rāda funkcijas segment_prices rezultātu jaunākajā dienā.
+  - Lapā ir divas tabulas, iPhone un auto. Katram segmentam redzams sludinājumu skaits, pirmā kvartile, mediāna un trešā kvartile.
+  - Tabulas sakārtotas pēc segmenta, tāpēc auto markas un modeļi ir alfabēta secībā.
+
+
+### 2026-11-25 Kopējā veidne un ķēžu lapa
+
 - Ko izdarīju
   - Izveidoju kopējo veidni base.html, ko manto visas saskarnes lapas (D27). Tajā ir navigācija ar saitēm uz sākumlapu, vākšanas pārskatu un ķēžu lapu.
   - Navigācijai pievienoju stilu ar atstarpēm, līniju zem joslas un pasvītrojumu, kad virs saites ir pele.

@@ -1,0 +1,54 @@
+{# Tirgus segmentu cenas jaunākajā dienā (funkcija M4-2). #}
+
+{% extends "base.html" %}
+{% block saturs %}
+<p>Auto segmenti: {{ auto|length }}, iPhone segmenti: {{ iphone|length }}</p>
+
+<h2>iPhone</h2>
+<table>
+    <tr>
+        <th>Modelis</th>
+        <th class="skaitlis">Atmiņa (GB)</th>
+        <th>Stāvoklis</th>
+        <th class="skaitlis">Sludinājumi</th>
+        <th class="skaitlis">Q1</th>
+        <th class="skaitlis">Mediāna</th>
+        <th class="skaitlis">Q3</th>
+    </tr>
+    {% for (modelis, atmina, stavoklis), (skaits, q1, mediana, q3) in iphone|dictsort %}
+        <tr>
+            <td>{{ modelis }}</td>
+            <td class="skaitlis">{{ atmina }}</td>
+            <td>{{ stavoklis }}</td>
+            <td class="skaitlis">{{ skaits }}</td>
+            <td class="skaitlis">{{ "%.0f"|format(q1) }}</td>
+            <td class="skaitlis">{{ "%.0f"|format(mediana) }}</td>
+            <td class="skaitlis">{{ "%.0f"|format(q3) }}</td>
+        </tr>
+    {% endfor %}
+</table>
+
+<h2>Auto</h2>
+<table>
+    <tr>
+        <th>Marka</th>
+        <th>Modelis</th>
+        <th class="skaitlis">Gads</th>
+        <th class="skaitlis">Sludinājumi</th>
+        <th class="skaitlis">Q1</th>
+        <th class="skaitlis">Mediāna</th>
+        <th class="skaitlis">Q3</th>
+    </tr>
+    {% for (marka, modelis, gads), (skaits, q1, mediana, q3) in auto|dictsort %}
+        <tr>
+            <td>{{ marka }}</td>
+            <td>{{ modelis }}</td>
+            <td class="skaitlis">{{ gads }}</td>
+            <td class="skaitlis">{{ skaits }}</td>
+            <td class="skaitlis">{{ "%.0f"|format(q1) }}</td>
+            <td class="skaitlis">{{ "%.0f"|format(mediana) }}</td>
+            <td class="skaitlis">{{ "%.0f"|format(q3) }}</td>
+        </tr>
+    {% endfor %}
+</table>
+{% endblock %}

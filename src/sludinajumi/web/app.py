@@ -2,7 +2,7 @@
 from flask import Flask
 from flask import render_template
 from sludinajumi.storage import db
-from sludinajumi.analysis import chains
+from sludinajumi.analysis import chains, prices
 
 DB_PATH = "data/sludinajumi.db"
 
@@ -28,3 +28,11 @@ def kedes():
     saraksts = chains.repost_chains(conn, only_changed=True, only_active=True)
     conn.close()
     return render_template("kedes.html", kedes=saraksts, virsraksts="Pārpublicētie sludinājumi / Cenu izmaiņas")
+
+@app.route("/segmenti")
+def segmenti():
+    """Katra tirgus segmenta cenas jaunākajā dienā."""
+    conn = db.connect(DB_PATH)
+    auto, iphone = prices.segment_prices(conn)
+    conn.close()
+    return render_template("segmenti.html", auto=auto, iphone=iphone, virsraksts="Segmentu cenas")
