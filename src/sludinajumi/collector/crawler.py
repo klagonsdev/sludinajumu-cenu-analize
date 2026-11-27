@@ -17,7 +17,7 @@ MAX_PAGES = 300  # robeža (garākajam sarakstam ~100 lapu)
 
 @dataclass(frozen=True)
 class CrawlResult:
-
+    """Vienas sadaļas vākšanas rezultāts ar sludinājumiem, lapu skaitu un beigu iemeslu."""
     listings: tuple  # visi RawListing no visām nolasītajām lapām, tādā secībā, kādā bija
     pages: int  # cik lapas veiksmīgi ielādētas un nolasītas
     stop_reason: str  # "done" | "blocked" | "error" | "max_pages"

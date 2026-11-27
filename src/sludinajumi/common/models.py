@@ -4,7 +4,8 @@ from dataclasses import dataclass, field
 from typing import Optional
 
 @dataclass(frozen=True)
-class RawListing:                               # viena sludinājuma rinda
+class RawListing:
+    """Viena sludinājuma rinda no saraksta lapas, kā tā nolasīta."""
     ad_id: int
     url: str
     title: str
@@ -13,14 +14,16 @@ class RawListing:                               # viena sludinājuma rinda
 
 
 @dataclass(frozen=True)
-class ListPage:                                 # visa lapa ar visām sludinājuma rindām
+class ListPage:
+    """Viena nolasīta saraksta lapa ar tās sludinājumiem un nākamās lapas adresi."""
     listings: tuple                             # Rawlistings
     current_page: int
     next_url: Optional[str]
     skipped_rows: int = 0
 
 @dataclass(frozen=True)
-class CarListing:                           # tīrs auto sludinājums analīzei (veido clean.load_cars)
+class CarListing:
+    """Apstrādāts auto sludinājums analīzei, ko izveido clean.load_cars."""
     ad_id: int
     brand: str
     model: Optional[str]
@@ -35,7 +38,8 @@ class CarListing:                           # tīrs auto sludinājums analīzei 
     url: str
 
 @dataclass(frozen=True)
-class PhoneListing:                         # tīrs iPhone sludinājums analīzei (veido clean.load_phones)
+class PhoneListing:
+    """Apstrādāts iPhone sludinājums analīzei, ko izveido clean.load_phones."""
     ad_id: int
     model: Optional[str]
     memory_gb: Optional[int]

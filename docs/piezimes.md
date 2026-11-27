@@ -1,5 +1,12 @@
 ## Darba žurnāls
 
+### 2026-11-27 Izdevīguma lapa
+
+- Ko izdarīju
+  - Izveidoju lapu /izdevigie, kas rāda sludinājumu skaitu pēc izdevīguma un 100 izdevīgākos auto un iPhone sludinājumus (D29).
+  - Katrā lapā norādīju, no kuras vākšanas dienas ir dati.
+
+
 ### 2026-11-27 Segmentu cenu lapa
 
 - Ko izdarīju
@@ -232,3 +239,4 @@ Ielādes tests
 | D26 | Izdevīgumu nosaka pēc segmenta kvartilēm un John Tukey robežām (1,5 IQR) | standarta metode, pielāgojas katra segmenta cenu izkliedei |
 | D27 | Saskarnes lapām ir kopīga veidne base.html ar navigāciju | Kopīgā daļa ir vienā vietā, un katra lapa satur tikai savu saturu |
 | D28 | Ķēžu lapā rāda tikai ķēdes ar cenas maiņu, kuru jaunākais sludinājums redzēts pēdējā vākšanā | Administratoram svarīgas tās preces, kas vēl ir pārdošanā |
+| D29 | Izdevīguma lapā rāda tikai sludinājumus ar izdevīgumu Izdevīgs | Pirmie pēc novirzes ir aizdomīgi lēti sludinājumi |

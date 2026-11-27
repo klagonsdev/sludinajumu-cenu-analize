@@ -1,7 +1,8 @@
-{# Tirgus segmentu cenas jaunākajā dienā (funkcija M4-2). #}
+{# Tirgus segmentu cenas jaunākajā dienā. M4-2 #}
 
 {% extends "base.html" %}
 {% block saturs %}
+<p>Cenas aprēķinātas no sludinājumiem, kas bija pārdošanā pēdējās vākšanas dienā {{ diena }}</p>
 <p>Auto segmenti: {{ auto|length }}, iPhone segmenti: {{ iphone|length }}</p>
 
 <h2>iPhone</h2>

@@ -1,0 +1,67 @@
+{# Sludinājumu izdevīgums. Rāda funkciju car_deals, phone_deals un count_labels rezultātu. M4-4 #}
+
+{% extends "base.html" %}
+{% block saturs %}
+<p>Novērtēti sludinājumi, kas bija pārdošanā pēdējās vākšanas dienā {{ diena }}. Katra cena salīdzināta ar tā paša segmenta cenām šajā dienā</p>
+
+{% set seciba = ["Aizdomīgi lēts", "Izdevīgs", "Parasts", "Neizdevīgs", "Aizdomīgi dārgs"] %}
+<table>
+<tr>
+    <th>Izdevīgums</th>
+    <th class="skaitlis">Auto</th>
+    <th class="skaitlis">iPhone</th>
+</tr>
+{% for izdevigums in seciba %}
+    <tr>
+        <td>{{ izdevigums }}</td>
+        <td class="skaitlis">{{ auto_skaits.get(izdevigums, 0) }}</td>
+        <td class="skaitlis">{{ iphone_skaits.get(izdevigums, 0) }}</td>
+    </tr>
+{% endfor %}
+</table>
+
+<h2>100 izdevīgākie Auto sludinājumi</h2>
+<table>
+    <tr>
+        <th>Auto</th>
+        <th class="skaitlis">Nobraukums, km</th>
+        <th class="skaitlis">Cena</th>
+        <th class="skaitlis">Mediāna</th>
+        <th class="skaitlis">Novirze %</th>
+    </tr>
+    {% for ad_id, cena, mediana, novirze, izdevigums, sludinajums in auto if izdevigums == "Izdevīgs" %}
+        {% if loop.index <= 100 %}
+        <tr>
+            <td><a href="{{ sludinajums.url }}">{{ sludinajums.brand }} {{ sludinajums.model }} {{ sludinajums.year }}</a></td>
+            <td class="skaitlis">{{ sludinajums.mileage_km or "" }}</td>
+            <td class="skaitlis">{{ cena }}</td>
+            <td class="skaitlis">{{ "%.0f"|format(mediana) }}</td>
+            <td class="skaitlis">{{ "%.1f"|format(novirze) }}</td>
+        </tr>
+        {% endif %}
+    {% endfor %}
+</table>
+
+<h2>100 izdevīgākie iPhone sludinājumi</h2>
+<table>
+    <tr>
+        <th>iPhone</th>
+        <th>Stāvoklis</th>
+        <th class="skaitlis">Cena</th>
+        <th class="skaitlis">Mediāna</th>
+        <th class="skaitlis">Novirze %</th>
+    </tr>
+    {% for ad_id, cena, mediana, novirze, izdevigums, sludinajums in iphone if izdevigums == "Izdevīgs" %}
+        {% if loop.index <= 100 %}
+        <tr>
+            <td><a href="{{ sludinajums.url }}">{{ sludinajums.model }} {{ sludinajums.memory_gb }} GB</a></td>
+            <td>{{ sludinajums.condition }}</td>
+            <td class="skaitlis">{{ cena }}</td>
+            <td class="skaitlis">{{ "%.0f"|format(mediana) }}</td>
+            <td class="skaitlis">{{ "%.1f"|format(novirze) }}</td>
+        </tr>
+        {% endif %}
+    {% endfor %}
+</table>
+
+{% endblock %}

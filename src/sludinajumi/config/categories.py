@@ -6,6 +6,7 @@ BASE_URL = "https://www.ss.lv"
 
 @dataclass(frozen=True)
 class CategoryProfile:
+    """Vienas kategorijas iestatījumi, kur sākt vākšanu un kā saucas ss.lv kolonnas."""
     key: str                        # īss nosaukums programmai
     title: str                      # cilvēkam saprotams nosaukums
     columns: dict                   # sludinājuma kolonnas (modelis, gads, tilpums, cena, utt.) katrai preču kategorijai atšķirās

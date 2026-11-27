@@ -2,11 +2,11 @@
 
 Noteikums (2026-11-04). Sludinājuma cenu salīdzina ar sava segmenta Q1, mediānu un Q3 tajā pašā dienā.
 IQR = Q3 - Q1.
-    cena < Q1 - 1,5 * IQR   "low_outlier"   aizdomīgi lēts
-    cena < Q1               "good"          izdevīgs
-    Q1 <= cena <= Q3        "normal"        parasts
-    cena > Q3               "bad"           neizdevīgs
-    cena > Q3 + 1,5 * IQR   "high_outlier"  aizdomīgi dārgs
+    cena < Q1 - 1,5 * IQR   "Aizdomīgi lēts"
+    cena < Q1               "Izdevīgs"
+    Q1 <= cena <= Q3        "Parasts"
+    cena > Q3               "Neizdevīgs"
+    cena > Q3 + 1,5 * IQR   "Aizdomīgi dārgs"
 Sludinājumus, kuru segmentā ir mazāk par 5 sludinājumiem, nevērtē.
 """
 import pytest
@@ -39,25 +39,25 @@ def test_deals_solis1c_vienāds():
 
 # ---------------------------------------------------------------- 2. solis: atzīme
 @pytest.mark.parametrize("cena, atzime", [
-    (1000, "low_outlier"),
-    (8000, "good"),
-    (9000, "normal"),
-    (9500, "normal"),
-    (10000, "normal"),
-    (11000, "bad"),
-    (30000, "high_outlier"),
+    (1000, "Aizdomīgi lēts"),
+    (8000, "Izdevīgs"),
+    (9000, "Parasts"),
+    (9500, "Parasts"),
+    (10000, "Parasts"),
+    (11000, "Neizdevīgs"),
+    (30000, "Aizdomīgi dārgs"),
 ])
 def test_deals_solis2_classify(cena, atzime):
     assert deals.classify(cena, A6) == atzime
 
 
 @pytest.mark.parametrize("cena, atzime", [
-    (8500, "normal"),        # tieši Q1 vēl ir parasts
-    (10500, "normal"),       # tieši Q3 vēl ir parasts
-    (5500, "good"),          # tieši apakšējā robeža vēl nav izņēmums
-    (5499, "low_outlier"),
-    (13500, "bad"),          # tieši augšējā robeža vēl nav izņēmums
-    (13501, "high_outlier"),
+    (8500, "Parasts"),        # tieši Q1 vēl ir parasts
+    (10500, "Parasts"),       # tieši Q3 vēl ir parasts
+    (5500, "Izdevīgs"),          # tieši apakšējā robeža vēl nav izņēmums
+    (5499, "Aizdomīgi lēts"),
+    (13500, "Neizdevīgs"),          # tieši augšējā robeža vēl nav izņēmums
+    (13501, "Aizdomīgi dārgs"),
 ])
 def test_deals_solis2b_robezas(cena, atzime):
     assert deals.classify(cena, A6) == atzime
@@ -105,13 +105,13 @@ def test_deals_solis3_car_deals(conn):
     assert pirmais[1] == 1000                                  # cena
     assert pirmais[2] == 9500.0                                # segmenta mediāna
     assert pirmais[3] == pytest.approx(-89.474, abs=0.001)     # novirze %
-    assert pirmais[4] == "low_outlier"                         # atzīme
+    assert pirmais[4] == "Aizdomīgi lēts"                         # atzīme
 
 
 def test_deals_solis3b_sakartots_no_izdevigaka(conn):
     assert [r[0] for r in deals.car_deals(conn)] == [101, 102, 103, 104, 105, 106, 107]
     assert [r[4] for r in deals.car_deals(conn)] == [
-        "low_outlier", "good", "normal", "normal", "normal", "bad", "high_outlier",
+        "Aizdomīgi lēts", "Izdevīgs", "Parasts", "Parasts", "Parasts", "Neizdevīgs", "Aizdomīgi dārgs",
     ]
 
 
@@ -133,11 +133,11 @@ def test_deals_solis3e_tuksa_datubaze():
 def test_deals_solis4_phone_deals(conn):
     rez = deals.phone_deals(conn)
     assert [(r[0], r[1], r[4]) for r in rez] == [
-        (301, 150, "good"),
-        (302, 180, "normal"),
-        (303, 195, "normal"),
-        (304, 210, "normal"),
-        (305, 300, "high_outlier"),
+        (301, 150, "Izdevīgs"),
+        (302, 180, "Parasts"),
+        (303, 195, "Parasts"),
+        (304, 210, "Parasts"),
+        (305, 300, "Aizdomīgi dārgs"),
     ]
     assert rez[0][3] == pytest.approx(-23.077, abs=0.001)
 
@@ -149,14 +149,31 @@ def test_deals_solis4b_tuksa_datubaze():
 # ---------------------------------------------------------------- 5. solis: cik katras atzīmes
 def test_deals_solis5_count_labels(conn):
     assert deals.count_labels(deals.car_deals(conn)) == {
-        "low_outlier": 1, "good": 1, "normal": 3, "bad": 1, "high_outlier": 1,
+        "Aizdomīgi lēts": 1, "Izdevīgs": 1, "Parasts": 3, "Neizdevīgs": 1, "Aizdomīgi dārgs": 1,
     }
 
 
 def test_deals_solis5b_count_labels_tikai_esosas(conn):
     # atzīmes, kuru nav, vārdnīcā nav
-    assert deals.count_labels(deals.phone_deals(conn)) == {"good": 1, "normal": 3, "high_outlier": 1}
+    assert deals.count_labels(deals.phone_deals(conn)) == {"Izdevīgs": 1, "Parasts": 3, "Aizdomīgi dārgs": 1}
 
 
 def test_deals_solis5c_tukss():
     assert deals.count_labels([]) == {}
+
+
+# ---------------------------------------------------------------- 6. solis: sludinājums rezultātā (izdevīguma lapai)
+def test_deals_solis6_auto_sludinajums(conn):
+    pirmais = deals.car_deals(conn)[0]
+    auto = pirmais[5]                                           # sestais elements ir pats sludinājums
+    assert auto.ad_id == pirmais[0] == 101
+    assert (auto.brand, auto.model, auto.year) == ("audi", "A6", 2012)
+    assert auto.url.endswith("/101.html")                        # saite uz sludinājumu ss.lv
+
+
+def test_deals_solis6b_telefona_sludinajums(conn):
+    pirmais = deals.phone_deals(conn)[0]
+    tel = pirmais[5]
+    assert tel.ad_id == pirmais[0] == 301
+    assert (tel.model, tel.memory_gb, tel.condition) == ("iPhone 13", 128, "lietota")
+    assert tel.url.endswith("/301.html")
