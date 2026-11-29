@@ -1,5 +1,12 @@
 ## Darba žurnāls
 
+### 2026-11-29 Cenu vēstures lapa
+
+- Ko izdarīju
+  - Izveidoju lapu /vesture, kas rāda viena segmenta sludinājumu skaitu un mediānu katrā vākšanas dienā un mediānas izmaiņu procentos.
+  - Segmentu lapā katrs segments ir saite uz tā cenu vēsturi.
+
+
 ### 2026-11-27 Izdevīguma lapa
 
 - Ko izdarīju

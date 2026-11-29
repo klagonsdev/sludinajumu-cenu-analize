@@ -1,6 +1,5 @@
 """Tīmekļa saskarne administratoram. Katra funkcija atbilst vienai lapai."""
-from flask import Flask
-from flask import render_template
+from flask import Flask, render_template, request, redirect, url_for
 from sludinajumi.storage import db
 from sludinajumi.analysis import chains, prices, deals
 
@@ -50,3 +49,29 @@ def izdevigie():
     auto_skaits = deals.count_labels(auto)
     iphone_skaits = deals.count_labels(iphone)
     return render_template("izdevigie.html", auto=auto, iphone=iphone, auto_skaits=auto_skaits, iphone_skaits=iphone_skaits, diena=diena, virsraksts="Sludinājumu izdevīgums")
+
+@app.route("/vesture")
+def vesture():
+    """Viena tirgus segmenta sludinājumu skaits un mediāna katrā vākšanas dienā."""
+
+    kategorija = request.args.get("kategorija")
+    if kategorija != "auto" and kategorija != "iphone":
+        return redirect(url_for("segmenti"))
+    
+    conn = db.connect(DB_PATH)
+    if kategorija == "auto":
+        marka=request.args.get("marka")
+        modelis=request.args.get("modelis")
+        gads=request.args.get("gads")
+        segments = (marka, modelis, int(gads))
+        vesture = prices.car_price_history(conn, segments)
+    else:
+        modelis=request.args.get("modelis")
+        atmina=request.args.get("atmina")
+        stavoklis=request.args.get("stavoklis")
+        segments = (modelis, int(atmina), stavoklis)
+        vesture = prices.phone_price_history(conn, segments)
+    conn.close()
+
+    change = prices.price_change(vesture)
+    return render_template("vesture.html", segments=segments, change=change, vesture=vesture, virsraksts="Cenu vēsture")

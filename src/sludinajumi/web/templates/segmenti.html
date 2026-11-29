@@ -18,7 +18,7 @@
     </tr>
     {% for (modelis, atmina, stavoklis), (skaits, q1, mediana, q3) in iphone|dictsort %}
         <tr>
-            <td>{{ modelis }}</td>
+            <td><a href="{{ url_for('vesture', kategorija='iphone', modelis=modelis, atmina=atmina, stavoklis=stavoklis) }}">{{ modelis }}</a></td>
             <td class="skaitlis">{{ atmina }}</td>
             <td>{{ stavoklis }}</td>
             <td class="skaitlis">{{ skaits }}</td>
@@ -43,7 +43,7 @@
     {% for (marka, modelis, gads), (skaits, q1, mediana, q3) in auto|dictsort %}
         <tr>
             <td>{{ marka }}</td>
-            <td>{{ modelis }}</td>
+            <td><a href="{{ url_for('vesture', kategorija='auto', marka=marka, modelis=modelis, gads=gads) }}">{{ modelis }}</a></td>
             <td class="skaitlis">{{ gads }}</td>
             <td class="skaitlis">{{ skaits }}</td>
             <td class="skaitlis">{{ "%.0f"|format(q1) }}</td>

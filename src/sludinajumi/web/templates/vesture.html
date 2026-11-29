@@ -1,0 +1,28 @@
+{# Viena segmenta cenu vēsture. M4-3 #}
+
+{% extends "base.html" %}
+{% block saturs %}
+
+<h2>{{ segments|join(" ") }}</h2>
+<p>Sludinājumu skaits un cenu mediāna katrā vākšanas dienā, kurā segmentā bija vismaz 5 sludinājumi.</p>
+
+<table>
+    <tr>
+        <th>Datums</th>
+        <th class="skaitlis">Sludinājumi (skaits)</th>
+        <th class="skaitlis">Mediāna (€)</th>
+    </tr>
+    {% for datums, sludinajumi, mediana in vesture %}
+        <tr>
+            <td>{{ datums }}</td>
+            <td class="skaitlis">{{ sludinajumi }}</td>
+            <td class="skaitlis">{{ "%.0f"|format(mediana) }}</td>
+        </tr>
+    {% endfor %}
+</table>
+
+{% if change is not none %}
+    <p>Mediānas izmaiņa no pirmās līdz pēdējai dienai ir {{ "%.1f"|format(change) }} %</p>
+{% endif %}
+
+{% endblock %}
