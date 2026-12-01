@@ -5,6 +5,7 @@
 - Ko izdarīju
   - Izveidoju lapu /vesture, kas rāda viena segmenta sludinājumu skaitu un mediānu katrā vākšanas dienā un mediānas izmaiņu procentos.
   - Segmentu lapā katrs segments ir saite uz tā cenu vēsturi.
+  - Palaidu saskarni PythonAnywhere kā tīmekļa lietotni ar paroli (D30).
 
 
 ### 2026-11-27 Izdevīguma lapa
@@ -247,3 +248,4 @@ Ielādes tests
 | D27 | Saskarnes lapām ir kopīga veidne base.html ar navigāciju | Kopīgā daļa ir vienā vietā, un katra lapa satur tikai savu saturu |
 | D28 | Ķēžu lapā rāda tikai ķēdes ar cenas maiņu, kuru jaunākais sludinājums redzēts pēdējā vākšanā | Administratoram svarīgas tās preces, kas vēl ir pārdošanā |
 | D29 | Izdevīguma lapā rāda tikai sludinājumus ar izdevīgumu Izdevīgs | Pirmie pēc novirzes ir aizdomīgi lēti sludinājumi |
+| D30 | Saskarne darbojas PythonAnywhere ar iebūvēto paroles aizsardzību | Lapās ir sludinājumu virsraksti un saites, ko nedrīkst publicēt, un paroli nav jāprogrammē |
