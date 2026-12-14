@@ -108,7 +108,7 @@ def car_candidates(conn):
               AND julianday(jaunais.first_seen) - julianday(vecais.last_seen) BETWEEN 0 AND 3
               AND v_auto.model = j_auto.model
               AND v_auto.year = j_auto.year
-              AND v_auto.engine_l = j_auto.engine_l
+              AND v_auto.engine_l IS j_auto.engine_l
               AND v_auto.fuel = j_auto.fuel
               AND v_auto.mileage_km >= 1000
               AND j_auto.mileage_km >= 1000
