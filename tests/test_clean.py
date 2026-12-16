@@ -50,8 +50,8 @@ def _datubaze():
     ], "2026-10-17")
 
     # Otrā diena: 101 un 301 redzēti vēlreiz -> last_seen 2026-10-18
-    db.save_listings(c, audi, [_auto(101, "audi")], "2026-10-18")
-    db.save_listings(c, apple, [_telefons(301)], "2026-10-18")
+    db.save_listings(c, audi, [_auto(101, "audi", price="11,900 €")], "2026-10-18")
+    db.save_listings(c, apple, [_telefons(301, price="400 €")], "2026-10-18")
     return c
 
 

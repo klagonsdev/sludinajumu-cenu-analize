@@ -1,5 +1,13 @@
 ## Darba žurnāls
 
+
+### 2026-12-16 Vienībtesti un cenas atjaunošana
+
+- Ko izdarīju
+  - Uzrakstīju vienībtestus apstrādes modulim un saglabāšanas modulim. Testi ar datubāzi izmanto datubāzi atmiņā, tāpēc īstā datubāze netiek mainīta.
+  - db.save_listings atkārtotam sludinājumam tagad atjauno arī price_raw (D31).
+
+
 ### 2026-11-29 Cenu vēstures lapa
 
 - Ko izdarīju
@@ -249,3 +257,4 @@ Ielādes tests
 | D28 | Ķēžu lapā rāda tikai ķēdes ar cenas maiņu, kuru jaunākais sludinājums redzēts pēdējā vākšanā | Administratoram svarīgas tās preces, kas vēl ir pārdošanā |
 | D29 | Izdevīguma lapā rāda tikai sludinājumus ar izdevīgumu Izdevīgs | Pirmie pēc novirzes ir aizdomīgi lēti sludinājumi |
 | D30 | Saskarne darbojas PythonAnywhere ar iebūvēto paroles aizsardzību | Lapās ir sludinājumu virsraksti un saites, ko nedrīkst publicēt, un paroli nav jāprogrammē |
+| D31 | Atkārtotam sludinājumam atjauno price_raw ar jaunāko redzēto cenu. Aizstāj D11 cenas daļu. | ss.lv ļauj mainīt cenu esošā sludinājumā, un analīzei vajag pašreizējo cenu. Noņemtiem sludinājumiem paliek pēdējā zināmā cena. |

@@ -99,11 +99,11 @@ def add_section(conn, category_key, category_title, name, url):
     return kursors.lastrowid # id, ko SQLite tikko piešķīra jaunajai sadaļai
 
 def save_listings(conn, section_id, listings, seen_date):
-    """Saglabā sadaļas sludinājumus. Jaunus ieraksta listings un car_details vai phone_details tekstā (_raw kolonnās), zināmiem atjauno last_seen. Atgriež (jauni, atkārtoti)."""
+    """Saglabā sadaļas sludinājumus. Jaunus ieraksta listings un car_details vai phone_details tekstā (_raw kolonnās), zināmiem atjauno last_seen un price_raw. Atgriež (jauni, atkārtoti)."""
 
     category_key = conn.execute("SELECT category_key FROM sections WHERE id = ?", (section_id,)).fetchone()[0] # no sadaļas uzzina kategoriju ("auto"/"iphone"), lai zinātu, kurā detaļu tabulā rakstīt
     if category_key not in ("auto", "iphone"):
-        raise ValueError("Kategorijai nav sava tabula: " + category_key) # labāk apstāties nekā nezinot zaudēt laukus kategorijai bez savas tabulas
+        raise ValueError("Kategorijai nav sava tabula: " + category_key) # programma apstātājas nevis nezinot zaudē laukus kategorijai bez savas tabulas
     jauni = 0
     atkartoti = 0
     for s in listings:
@@ -130,8 +130,8 @@ def save_listings(conn, section_id, listings, seen_date):
             jauni += 1
         else:
             conn.execute(
-                """UPDATE listings SET last_seen = ? WHERE ad_id = ?""",
-                (seen_date, s.ad_id)
+                """UPDATE listings SET last_seen = ?, price_raw = ? WHERE ad_id = ?""",
+                (seen_date, s.fields.get("price"), s.ad_id) # ss.lv pārdevējs var mainīt cenu esošā sludinājumā, tāpēc saglabā jaunāko
             )
             atkartoti += 1
     conn.commit()

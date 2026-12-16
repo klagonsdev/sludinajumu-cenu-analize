@@ -1,6 +1,6 @@
 # Sludinājumu cenu analīze (ss.lv)
 
-Sludinājumu cenu analīzes sistēma (LU kvalifikācijas darba ietvaros) katru dienu apkopo sludinājumu cenas no ss.lv kategorijām Vieglie auto un Apple iPhone, glabā sludinājumu vēsturi un aprēķina cenu rādītājus un to izmaiņas laikā. Tā kā ss.lv nav iespējams mainīt cenu sludinājumam, sistēma glabā katru sludinājumu vienreiz ar first_seen un last_seen datumiem. Cenu izmaiņas redzamas tikai caur pārpublicēšanu.
+Sludinājumu cenu analīzes sistēma (LU kvalifikācijas darba ietvaros) katru dienu apkopo sludinājumu cenas no ss.lv kategorijām Vieglie auto un Apple iPhone, glabā sludinājumu vēsturi un aprēķina cenu rādītājus un to izmaiņas laikā. Katrs sludinājums tiek glabāts vienreiz ar first_seen un last_seen datumiem un jaunāko redzēto cenu. Preces cenas izmaiņas starp vairākiem sludinājumiem redzamas caur pārpublicēšanu.
 
 ## Struktūra
 
@@ -10,7 +10,7 @@ src/sludinajumi/
   storage/      M2  Glabāšana (SQLite)
   processing/   M3  Datu apstrāde (teksta pārvēršana skaitļos, nederīgu sludinājumu atmešana)
   analysis/     M4  Cenu analīze (pārpublicēšana, segmentu cenas, cenu izmaiņas laikā, izdevīgie sludinājumi)
-  interface/    M5  Atskaites un saskarne (plānots)
+  web/              Saskarne (Flask lapas)
   common/           Kopīgās datu struktūras
   config/           Kategoriju profili (kolonnas, adreses)
 tests/              Automātiskie testi un saglabāti ss.lv lapu paraugi (tests/fixtures)
@@ -29,6 +29,7 @@ docs/piezimes.md    Darba žurnāls
 
 - Vides izveide ar `python -m venv .venv`, tās aktivizēšana un `pip install -r requirements.txt`
 - Datu vākšanu palaiž no projekta galvenās mapes ar `$env:PYTHONPATH="src"; python scripts/savakt.py`. Jāpalaiž no projekta galvenās mapes. `cd ...\sludinajumu-cenu-analize`
+- Testus palaiž no projekta galvenās mapes ar `python -m pytest`.
 
 ## Servera darbība
 
