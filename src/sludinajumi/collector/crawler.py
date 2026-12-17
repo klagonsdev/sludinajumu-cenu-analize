@@ -29,6 +29,7 @@ def crawl_section(
     profile: CategoryProfile,
     pause_s: float = PAUSE_S,
     max_pages: int = MAX_PAGES,
+    fetch=None,
 ) -> CrawlResult:
     """Apiet sludinājumu lapas no pirmās līdz pēdējai.
     stop_reason skaidrojumi:
@@ -36,15 +37,19 @@ def crawl_section(
         "blocked"   ss.lv atbildēja 403 vai 429
         "error"     cita ielādes kļūda (404, 500, nav interneta) vai lapas nolasīšana met ValueError
         "max_pages" sasniegts max_pages, bet ir vēl lapas
+        "fetch"     šis nav dots pēc noklusējuma, tiek izmantots testiem
     """
 
+    if fetch is None:
+        fetch = fetch_page
+    
     url = start_url
     sludinajumi =[]
     lapas = 0
     izlaistas_rindas = 0
 
     while True:
-        statuss, html = fetch_page(url)
+        statuss, html = fetch(url)
         if statuss != 200:
             if statuss == 403 or statuss == 429:
                 return CrawlResult(listings=tuple(sludinajumi), pages=lapas, stop_reason="blocked", skipped_rows=izlaistas_rindas)

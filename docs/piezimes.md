@@ -1,6 +1,13 @@
 ## Darba žurnāls
 
 
+### 2026-12-17 Vākšanas un analīzes moduļa testi
+
+- Ko izdarīju
+  - Uzrakstīju vienībtestus vākšanas modulim un analīzes modulim. Vākšanas testi izmanto saglabātas ss.lv lapas, tāpēc pieprasījumi uz ss.lv netiek sūtīti.
+  - crawl_section tagad var saņemt lapas ielādes funkciju kā parametru, lai testi varētu iedot savu pēc nepieciešamības.
+
+
 ### 2026-12-16 Vienībtesti un cenas atjaunošana
 
 - Ko izdarīju
