@@ -170,5 +170,5 @@ def latest_runs(conn):
                 ORDER BY crawl_runs.id""").fetchall()
     pedejas = {}
     for rinda in rindas:
-        pedejas[(rinda[0], rinda[1])] = rinda
+        pedejas[(rinda[0], rinda[1])] = rinda  # katrai sadaļai vārdnīcā paliek viena rinda. Rindas nāk no vecākās uz jaunāko, tāpēc jaunākā pārraksta vecāko
     return sorted(pedejas.values())

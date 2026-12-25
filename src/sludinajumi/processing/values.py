@@ -17,7 +17,7 @@ def parse_mileage(text: Optional[str]) -> Optional[int]:
         skaitlis = float(dalas[0]) # float, jo var būt decimāldaļa ("9.5 tūkst.")
     except ValueError:
         return None
-    try:
+    try:    # ja vārda tūkst. nav, otrās daļas nav un skaitlis paliek kā ir
         if dalas[1] == "tūkst.":
             skaitlis = skaitlis * 1000
     except IndexError:
@@ -34,10 +34,10 @@ def parse_engine(text: Optional[str]) -> Tuple[Optional[float], Optional[str]]:
     text = text.replace(",", ".")
     if text == "E": # elektroauto. tilpuma nav, bet "degvielas" veids ir zināms
         return None, "electric"
-    elif text[-1] == "D":
+    elif text[-1] == "D":   # pēdējais burts norāda degvielu, piemēram, 2.0D ir dīzelis
         degviela = "diesel"
         try:
-            tilpums = float(text[:-1])
+            tilpums = float(text[:-1]) # text[:-1] ir tilpums bez burta
         except ValueError:
             return None, None
     elif text[-1] == "H":
@@ -71,7 +71,7 @@ def parse_price(text: Optional[str]) -> Tuple[Optional[int], Optional[str], bool
         summa = int(dalas[0])
     except ValueError:
         return None, None, vai_perk
-    if len(dalas) > 2:
+    if len(dalas) > 2:  # pēc split() ir summa, € un piezīme, tāpēc piezīme ir trešā daļa
         piezime = dalas[2]
 
     return summa, piezime, vai_perk

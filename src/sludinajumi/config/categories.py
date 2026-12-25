@@ -1,4 +1,5 @@
-"""Kategoriju iestatījumi: no kurienes sākt vākšanu (entry_urls) un kā saukt ss.lv tabulas kolonnas (columns)."""
+"""Kategoriju iestatījumi: no kurienes sākt vākšanu (entry_urls) un kā
+saukt ss.lv tabulas kolonnas (columns)."""
 
 from dataclasses import dataclass
 
@@ -6,11 +7,18 @@ BASE_URL = "https://www.ss.lv"
 
 @dataclass(frozen=True)
 class CategoryProfile:
-    """Vienas kategorijas iestatījumi, kur sākt vākšanu un kā saucas ss.lv kolonnas."""
-    key: str                        # īss nosaukums programmai
-    title: str                      # cilvēkam saprotams nosaukums
-    columns: dict                   # sludinājuma kolonnas (modelis, gads, tilpums, cena, utt.) katrai preču kategorijai atšķirās
-    entry_urls: tuple = ()          # adrese kur sāk meklēt crawleris, tuple jo adreses ir vairākas dažām kategorijām.
+    """Vienas kategorijas iestatījumi, kur sākt
+    vākšanu un kā saucas ss.lv kolonnas."""
+    # īss nosaukums programmai
+    key: str
+    # cilvēkam saprotams nosaukums
+    title: str
+    # sludinājuma kolonnas (modelis, gads, tilpums, cena, utt.)
+    # katrai preču kategorijai atšķiras
+    columns: dict
+    # adrese kur sāk meklēt vākšanas modulis, tuple, jo
+    # adreses ir vairākas dažām kategorijām.
+    entry_urls: tuple = ()
 
 IPHONE = CategoryProfile(
     key="iphone",

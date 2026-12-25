@@ -98,7 +98,7 @@ def process(conn):
     for (ad_id, year_raw, engine_raw, mileage_raw) in auto_rindas:
         try:
             gads = int(year_raw)
-        except (ValueError, TypeError):
+        except (ValueError, TypeError): # TypeError, ja gada nav, ValueError, ja tas nav skaitlis
             gads = None
 
         tilpums, degviela = parse_engine(engine_raw)

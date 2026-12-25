@@ -39,13 +39,13 @@ def column_fields(soup, profile):
 def parse_row(row, fields, base_url):
     """No vienas sludinājuma rindas izveido RawListing; ja rindu nevar droši nolasīt, atgriež None."""
     ad_id = row.get("id")
-    ad_id = ad_id.split("tr_")[-1]
+    ad_id = ad_id.split("tr_")[-1]  # tr_57381234 kļūst par 57381234
     ad_id = int(ad_id)
 
     saite = row.find("a", class_="am")
     if saite is None:
         return None
-    adrese = base_url + saite.get("href")
+    adrese = base_url + saite.get("href")  # saitē ir tikai ceļš bez ss.lv adreses sākuma
     
     title = clean_text(saite.get_text())
 
@@ -72,7 +72,7 @@ def next_page_url(soup, current_page, base_url):
     for poga in pogas:
         if clean_text(poga.get_text()) == "Nākamie":
             adrese = base_url + poga.get("href")
-            if page_number(adrese) > current_page:
+            if page_number(adrese) > current_page:  # pēdējā lapā poga Nākamie ved atpakaļ uz 1. lapu, tāpēc der tikai lielāks lapas numurs
                 return adrese
             else :
                 return None
@@ -83,7 +83,7 @@ def parse_list_page(html, profile, base_url=BASE_URL):
     soup = BeautifulSoup(html, "html.parser")   # html ir teksts no fetch_page; "html.parser" ir lasītāja nosaukums
     fields = column_fields(soup, profile)
 
-    current_page = soup.find("button", class_="navia")
+    current_page = soup.find("button", class_="navia")  # pašreizējās lapas numurs ir poga navia. Ja tās nav, lapa ir tikai viena
     if current_page is None:
         current_page = 1
     else:
@@ -94,7 +94,7 @@ def parse_list_page(html, profile, base_url=BASE_URL):
     rindas = soup.find_all("tr")
     for rinda in rindas:
         id = rinda.get("id")
-        if id is None or not id.startswith("tr_") or not id[3:].isdigit():
+        if id is None or not id.startswith("tr_") or not id[3:].isdigit():  # reklāmu rindām id ir, piemēram, tr_bnr_712, tāpēc pārbauda, vai aiz tr_ ir tikai cipari
             continue            # nav sludinājums
         result = parse_row(rinda, fields, base_url)
         if result is None:

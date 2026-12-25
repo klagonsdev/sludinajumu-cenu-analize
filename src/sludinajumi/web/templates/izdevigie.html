@@ -30,7 +30,7 @@
         <th class="skaitlis">Novirze %</th>
     </tr>
     {% for ad_id, cena, mediana, novirze, izdevigums, sludinajums in auto if izdevigums == "Izdevīgs" %}
-        {% if loop.index <= 100 %}
+        {% if loop.index <= 100 %}      {# pirmie simts sludinājumi ar izdevīgumu "Izdevīgs" #}
         <tr>
             <td><a href="{{ sludinajums.url }}">{{ sludinajums.brand }} {{ sludinajums.model }} {{ sludinajums.year }}</a></td>
             <td class="skaitlis">{{ sludinajums.mileage_km or "" }}</td>

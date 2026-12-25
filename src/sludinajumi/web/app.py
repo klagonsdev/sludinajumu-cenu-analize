@@ -40,7 +40,8 @@ def segmenti():
 
 @app.route("/izdevigie")
 def izdevigie():
-    """Sludinājumu cenu novērtējums pret segmentu cenām, sakārtots no izdevīgākā."""
+    """Sludinājumu cenu novērtējums pret segmentu cenām,
+    sakārtots no izdevīgākā."""
     conn = db.connect(DB_PATH)
     diena = prices.latest_day(conn)
     auto = deals.car_deals(conn)
@@ -48,7 +49,13 @@ def izdevigie():
     conn.close()
     auto_skaits = deals.count_labels(auto)
     iphone_skaits = deals.count_labels(iphone)
-    return render_template("izdevigie.html", auto=auto, iphone=iphone, auto_skaits=auto_skaits, iphone_skaits=iphone_skaits, diena=diena, virsraksts="Sludinājumu izdevīgums")
+    return render_template("izdevigie.html",
+                           auto=auto,
+                           iphone=iphone,
+                           auto_skaits=auto_skaits,
+                           iphone_skaits=iphone_skaits,
+                           diena=diena,
+                           virsraksts="Sludinājumu izdevīgums")
 
 @app.route("/vesture")
 def vesture():

@@ -24,7 +24,7 @@ def test_telefonu_pretrunas():
 
 
 def test_labaka_para_izvele():
-    """3. tests, M4-1 9. punkts. Katrs auto sludinājums var būt tikai vienā pārī, un uzvar līdzīgākais pāris."""
+    """3. tests, M4-1 9. punkts. Katrs auto sludinājums var būt vecais tikai vienā pārī un jaunais tikai vienā, un uzvar līdzīgākais pāris."""
     pari = [(1, 2, 0.9), (1, 3, 0.95), (4, 3, 0.8)]
     assert choose_best(pari) == [(1, 3, 0.95)]
 
