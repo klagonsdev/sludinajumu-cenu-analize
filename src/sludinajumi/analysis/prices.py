@@ -104,11 +104,20 @@ def car_price_history(conn, segment):
     """Atgriež auto segmenta sludinājumu skaitu un mediānu katrā
     vākšanas dienā, kurā sludinājumu bija vismaz MIN_LISTINGS."""
     cars = load_cars(conn)
+    segmenta_auto = []
+    # atlasa tikai pieprasītā segmenta auto, lai dienu ciklā nebūtu katru
+    # reizi jāpārskata visi sludinājumi
+    for car in cars:
+        atslega = (car.brand, car.model, car.year)
+        if atslega == segment:
+            segmenta_auto.append(car)
+            
     rez = []
     for day in collection_days(conn):
-        active_cars = active_on(cars, day)
-        c_segments = car_segments(active_cars)
-        cenas = c_segments.get(segment, [])
+        active_cars = active_on(segmenta_auto, day)
+        cenas = []
+        for car in active_cars:
+            cenas.append(car.price_eur)
         if len(cenas) >= MIN_LISTINGS:
             mediana = quartiles(cenas)[1]
             rez.append((day, len(cenas), mediana))
@@ -118,11 +127,20 @@ def phone_price_history(conn, segment):
     """Atgriež telefona segmenta sludinājumu skaitu un mediānu
     katrā vākšanas dienā, kurā sludinājumu bija vismaz MIN_LISTINGS."""
     phones = load_phones(conn)
+    segmenta_phones = []
+    # atlasa tikai pieprasītā segmenta tālruņus, lai dienu ciklā nebūtu
+    # katru reizi jāpārskata visi sludinājumi
+    for phone in phones:
+        atslega = (phone.model, phone.memory_gb, phone.condition)
+        if atslega == segment:
+            segmenta_phones.append(phone)
+    
     rez = []
     for day in collection_days(conn):
-        active_phones = active_on(phones, day)
-        p_segments = phone_segments(active_phones)
-        cenas = p_segments.get(segment, [])
+        active_phones = active_on(segmenta_phones, day)
+        cenas = []
+        for phone in active_phones:
+            cenas.append(phone.price_eur)
         if len(cenas) >= MIN_LISTINGS:
             mediana = quartiles(cenas)[1]
             rez.append((day, len(cenas), mediana))

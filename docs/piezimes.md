@@ -1,5 +1,18 @@
 ## Darba žurnāls
 
+### 2026-12-27 Cenu vēstures paātrināšana
+
+- Ko izdarīju
+  - Paātrināju car_price_history un phone_price_history. Tagad tās vispirms atlasa pieprasītā segmenta sludinājumus un tikai tad katrai vākšanas dienai atrod aktīvos, nevis katrā dienā grupē segmentos visus sludinājumus (D32).
+
+
+### 2026-12-25 Komentāri un koda pielikumi
+
+- Ko izdarīju
+  - Pievienoju komentārus grūtākajām rindām, piemēram, regulārajām izteiksmēm un SQL vaicājumiem.
+  - Garos komentārus un docstring sadalīju vairākās rindās, lai neviena rinda nebūtu garāka par 75 zīmēm un kods darba pielikumos nepārlūztu.
+  - Programmas darbība nav mainīta.
+
 
 ### 2026-12-17 Vākšanas un analīzes moduļa testi
 
@@ -265,3 +278,4 @@ Ielādes tests
 | D29 | Izdevīguma lapā rāda tikai sludinājumus ar izdevīgumu Izdevīgs | Pirmie pēc novirzes ir aizdomīgi lēti sludinājumi |
 | D30 | Saskarne darbojas PythonAnywhere ar iebūvēto paroles aizsardzību | Lapās ir sludinājumu virsraksti un saites, ko nedrīkst publicēt, un paroli nav jāprogrammē |
 | D31 | Atkārtotam sludinājumam atjauno price_raw ar jaunāko redzēto cenu. Aizstāj D11 cenas daļu. | ss.lv ļauj mainīt cenu esošā sludinājumā, un analīzei vajag pašreizējo cenu. Noņemtiem sludinājumiem paliek pēdējā zināmā cena. |
+| D32 | Cenu vēsturē vispirms atlasa pieprasītā segmenta sludinājumus un tikai tad iet pa vākšanas dienām | Iepriekš katrā dienā grupēja visus sludinājumus, lai paņemtu vienu segmentu, un lapa ielādējās ap 12 sekundēm |
